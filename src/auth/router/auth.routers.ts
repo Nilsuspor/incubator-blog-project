@@ -14,10 +14,12 @@ import { codeValidation } from "../validation/code-dto-validation";
 import { refreshTokenHandler } from "./handlers/refresh-token-handler";
 import { logOutHandler } from "./handlers/log-out-handler";
 import { refreshTokenGuard } from "../middlewares/refresh-token.guard.middleware";
+import { rateLimitGuard } from "../../rate-limit/middlewares/rateLimitMiddleware";
 
 export const authRouter = Router({})
 
 authRouter.post(AUTH_ROUTES.LOGIN,
+    rateLimitGuard,
     loginValidation,
     inputValidationResultMiddleware,
     loginHandler
@@ -29,18 +31,21 @@ authRouter.get(AUTH_ROUTES.ME,
 )
 
 authRouter.post(AUTH_ROUTES.REGISTRATION,
+    rateLimitGuard,
     userInputDtoValidation,
     inputValidationResultMiddleware,
     registrationHandler
 )
 
 authRouter.post(AUTH_ROUTES.CONFIRMATION,
+    rateLimitGuard,
     codeValidation,
     inputValidationResultMiddleware,
     activationUserHandler
 )
 
 authRouter.post(AUTH_ROUTES.RESEND_EMAIL,
+    rateLimitGuard,
     emailResendingValidation,
     inputValidationResultMiddleware,
     resendEmailHandler

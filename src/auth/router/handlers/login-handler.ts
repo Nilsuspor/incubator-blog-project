@@ -7,17 +7,21 @@ import { RequestWithBody } from "../../../core/types/request_types";
 import { LoginDto } from "../../dto/login.dto";
 import { LoginSuccessViewModel } from "../../dto/login.success.view.,model";
 import { ValidationErrorDto } from "../../../core/types/validation-error";
+import { errorsHandler } from "../../../core/exceptions/errors-handler";
+
 
 export const loginHandler = async (req: RequestWithBody<LoginDto>, 
+  
     res: Response<LoginSuccessViewModel| ValidationErrorDto>) => {
-    const { loginOrEmail, password } = req.body;
+   try{
+      const { loginOrEmail, password } = req.body;
 
     
     const ip = req.ip || 'unknown';
     const title = req.headers['user-agent'] || 'Unknown device';    
     const result = await AuthServices.loginUser(
-  req.body.loginOrEmail,
-  req.body.password,
+  loginOrEmail,
+  password,
   ip,
   title
 );
@@ -34,4 +38,7 @@ export const loginHandler = async (req: RequestWithBody<LoginDto>,
     });
 
     return res.status(HttpStatus.Ok).send({ accessToken });
+  }catch (e:unknown){
+      errorsHandler(e, res)
+  }
 };

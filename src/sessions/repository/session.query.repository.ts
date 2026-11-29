@@ -8,5 +8,6 @@ export const sessionQueryRepository = {
         const userSessions = await sessionsCollection.find({ userId: userId }).toArray();
 
         return userSessions.map(session=>mapToSessionViewModel(session))
-    }
+    },
+  
 }
