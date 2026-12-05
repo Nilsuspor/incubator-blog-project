@@ -1,10 +1,5 @@
 import { Router } from "express";
 import { BLOGS_ROUTES } from "../constants/blogs.path";
-import { getBlogListHandler } from "./handlers/get-blog-list.handler";
-import { getBlogHandler } from "./handlers/get-blog.handler";
-import { createBlogHandler } from "./handlers/create-blog.handler";
-import { updateBlogHandler } from "./handlers/update-blog.handler";
-import { deleteBlogHandler } from "./handlers/delete-blog.handler";
 import { blogInputDtoValidation } from "../validation/blog.input-dto.validation-middlewares";
 import { inputValidationResultMiddleware } from "../../core/middlewares/validation/input-validation-result.middleware";
 import { idValidation } from "../../core/middlewares/validation/params-id.validation.middleware";
@@ -17,6 +12,7 @@ import { PostSortFields } from "../../posts/routes/input/post-sort-fields";
 import { createPostforBlogHandler } from "./handlers/create-post-for-blog";
 import { postForBlogInputValidation } from "../../posts/validation/post.input-dto.validation-middlewares";
 import { use } from "../../core/utils/express-utils";
+import { blogsController } from "../../composition-root";
 
 
 export const blogsRouter = Router({})
@@ -25,13 +21,13 @@ export const blogsRouter = Router({})
     paginationAndSortingValidation(BlogSortFields),
     inputValidationResultMiddleware,
     sanitizeQueryParams,
-    use(getBlogListHandler));
+    use(blogsController.getBlogListHandler));
 
     blogsRouter.get(
       BLOGS_ROUTES.BY_ID,
       idValidation,
       inputValidationResultMiddleware,
-        getBlogHandler);
+        blogsController.getBlogHandler);
     
       blogsRouter.get(
       BLOGS_ROUTES.BLOG_POSTS,
@@ -47,7 +43,7 @@ export const blogsRouter = Router({})
       superAdminGuardMiddleware,
       blogInputDtoValidation, 
       inputValidationResultMiddleware, 
-      createBlogHandler);
+      blogsController.createBlogHandler);
 
 
       blogsRouter.post(
@@ -63,11 +59,11 @@ export const blogsRouter = Router({})
        idValidation,
         blogInputDtoValidation, 
         inputValidationResultMiddleware,
-        updateBlogHandler);
+        blogsController.updateBlogHandler);
 
     blogsRouter.delete(
       BLOGS_ROUTES.BY_ID, 
       superAdminGuardMiddleware,
       idValidation, 
       inputValidationResultMiddleware, 
-      deleteBlogHandler)
+      blogsController.deleteBlogHandler)

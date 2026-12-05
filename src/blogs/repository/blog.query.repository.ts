@@ -6,7 +6,7 @@ import { mapToBlogViewModel } from "../utils/mappers/map-to-blog-view-model.util
 import { BlogViewModel } from "../dto/blog.view.model";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 
-export const blogsQueryRepository = {
+export class BlogsQueryRepository {
 
       async findMany(queryDto:BlogQueryInput
     
@@ -35,7 +35,7 @@ export const blogsQueryRepository = {
 
          const mappedItems = items.map(blog => mapToBlogViewModel(blog))
          return { mappedItems, totalCount };
-        },
+        }
         
 
         async findById(id : string): Promise<BlogViewModel|null>{
@@ -45,7 +45,7 @@ export const blogsQueryRepository = {
             return null
           }
            return mapToBlogViewModel(foundBlog)
-        },
+        }
 
 
         async findByIdOrFail(id: string): Promise<BlogViewModel> {
