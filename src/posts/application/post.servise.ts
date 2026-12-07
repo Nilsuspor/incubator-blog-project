@@ -2,15 +2,17 @@ import { PostInputDto } from "../dto/post.input.dto"
 import { PostRepository } from "../repository/post.repository"
 import { mapPostInputDtoToPost } from "../utils/mappers/map-post-input-dto-to-post.util"
 import { NotFoundException } from "../../core/exceptions/not-found.exception"
-import { blogsRepository } from "../../composition-root"
 import { WithId } from "mongodb"
 import { Post } from "../types/posts"
+import { BlogsRepository } from "../../blogs/repository/blog.repository"
 
 export class PostService {
-    constructor(private readonly postRepository: PostRepository) { }
+    constructor(private readonly postRepository: PostRepository,
+                private readonly blogRepository: BlogsRepository
+    ) { }
 
     async createPostService(blogId: string, post: PostInputDto): Promise<string> {
-        const foundBlog = await blogsRepository.findById(blogId)
+        const foundBlog = await this.blogRepository.findById(blogId)
         if (!foundBlog) throw new NotFoundException('Blog not found');
 
         const newPost = {
@@ -29,7 +31,7 @@ export class PostService {
             throw new NotFoundException('Post not found');
         }
 
-        const foundBlog = await blogsRepository.findById(body.blogId)
+        const foundBlog = await this.blogRepository.findById(body.blogId)
         if (!foundBlog) throw new NotFoundException('Blog not found');
 
         const updateData = {

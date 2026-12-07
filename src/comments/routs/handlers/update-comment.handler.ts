@@ -4,7 +4,7 @@ import { CommentInputDto } from "../../dto/comment.input.dto";
 import { Response } from "express";
 import { HttpStatus } from "../../../core/types/http-statuses";
 import { errorsHandler } from "../../../core/exceptions/errors-handler";
-import { commentsServices } from "../../application/comment.servise";
+import { commentsService } from "../../../composition-root";
 
 export async function updateCommentHandler(req:RequsetWithParamsAndBodyAndUserId<{id:string}, CommentInputDto, IdType>, res: Response) {
    try{
@@ -15,7 +15,7 @@ export async function updateCommentHandler(req:RequsetWithParamsAndBodyAndUserId
             return;
     }        
     const userId = req.user.id
-    await commentsServices.updateOne(commentId, content, userId)
+    await commentsService.updateOne(commentId, content, userId)
      res.sendStatus(HttpStatus.NoContent);
    }catch (e: unknown) {
            errorsHandler(e, res);

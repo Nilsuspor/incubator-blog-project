@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { POSTS_ROUTES } from "../constants/posts.path";
-
 import { postInputDtoValidation } from "../validation/post.input-dto.validation-middlewares";
 import { inputValidationResultMiddleware } from "../../core/middlewares/validation/input-validation-result.middleware";
 import { idValidation } from "../../core/middlewares/validation/params-id.validation.middleware";
@@ -10,8 +9,6 @@ import { PostSortFields } from "./input/post-sort-fields";
 import { sanitizeQueryParams } from "../../core/middlewares/validation/sanitize-query-middleware";
 import { use } from "../../core/utils/express-utils";
 import { accessTokenGuard } from "../../auth/middlewares/access.token.guard";
-import { createCommentForPostHandler } from "./handlers/create-comment-for-post";
-import { getCommentsByPostIdHandler } from "./handlers/get-comments-by-blog-id";
 import { CommentSortFields } from "../../comments/routs/input/comment-sort-fields";
 import { commentInputDtoValidation } from "../../comments/validation/comment,input-dto.validation-middlewares";
 import { postController } from "../../composition-root";
@@ -36,7 +33,7 @@ export const postsRouter = Router({})
         paginationAndSortingValidation(CommentSortFields),
         inputValidationResultMiddleware,
         sanitizeQueryParams,
-        use(getCommentsByPostIdHandler)
+        use(postController.getCommentsByPostIdHandler)
     )    
 
     postsRouter.post(POSTS_ROUTES.ROOT,
@@ -63,12 +60,12 @@ export const postsRouter = Router({})
         accessTokenGuard,
         commentInputDtoValidation,
         inputValidationResultMiddleware,
-        createCommentForPostHandler
+        postController.createCommentForPostHandler
     )    
 
     postsRouter.get(POSTS_ROUTES.POST_COMMENTS,
         paginationAndSortingValidation(CommentSortFields),
         inputValidationResultMiddleware,
         sanitizeQueryParams,
-        use(getCommentsByPostIdHandler)
+        use(postController.getCommentsByPostIdHandler)
     )

@@ -1,6 +1,6 @@
 import { PostService } from "../application/post.servise";
 import { PostQueryRepository } from "../repository/post.query.repository";
-import { RequestWithQuery, RequestWithParams, RequestWithBody, RequestWithParamsAndBody } from "../../core/types/request_types";
+import { RequestWithQuery, RequestWithParams, RequestWithBody, RequestWithParamsAndBody, RequestWithParamsAndQuery,RequsetWithParamsAndBodyAndUserId } from "../../core/types/request_types";
 import { Response } from "express"
 import { PostViewModel } from "../dto/post.view.model";
 import { HttpStatus } from "../../core/types/http-statuses";
@@ -8,11 +8,21 @@ import { errorsHandler } from "../../core/exceptions/errors-handler";
 import { PostQueryInput } from "./input/post-query.input";
 import { buildPostPagination } from "./output/post-list-paginated.uotput";
 import { PostInputDto } from "../dto/post.input.dto";
+import { CommentsServices } from "../../comments/application/comment.servise";
+import { CommentsQueryRepository } from "../../comments/repository/comment.query.repository";
+import { CommentQueryInput } from "../../comments/routes/input/comment-querry.input";
+import { buildCommentPagination } from "../../comments/routs/output/comment-list-pagination-output";
+import { CommentInputDto } from "../../comments/dto/comment.input.dto";
+import { CommentViewModel } from "../../comments/dto/comment.view.model";
+import { IdType } from "../../core/types/id";
+
 
 export class PostController {
     constructor(
         private readonly postServise: PostService,
-        private readonly postQueryRepository: PostQueryRepository
+        private readonly postQueryRepository: PostQueryRepository,
+        private readonly commentService: CommentsServices,
+        private readonly commentQueryRepository: CommentsQueryRepository
     ) { }
 
 
@@ -79,4 +89,66 @@ export class PostController {
   }
 }
 
+getCommentsByPostIdHandler = async(req: RequestWithParamsAndQuery<{id:string}, CommentQueryInput>, res: Response)=>{
+    try{
+        const postId = req.params.id;
+        await this.postQueryRepository.findByIdOrFail(postId)
+        const queryInput = req.query;      
+        const { mappedComments, totalCount } = await this.commentQueryRepository.findMany(queryInput, postId);      
+        
+         const response = buildCommentPagination(
+                    mappedComments,
+                    totalCount,
+                    queryInput.pageNumber,
+                    queryInput.pageSize
+                )
+       res.status(HttpStatus.Ok).send(response)
+         }catch (e: unknown) {
+                 errorsHandler(e, res);
+       }
+}
+getCommentsByPostId = async(req: RequestWithParamsAndQuery<{postId:string}, CommentQueryInput>,res: Response)=>{
+    try {
+        const postId = req.params.postId
+        await this.postQueryRepository.findByIdOrFail(postId)
+        const queryInput = req.query
+        const {mappedComments, totalCount} = await this.commentQueryRepository.findMany(queryInput,postId)
+
+        const response = buildCommentPagination(
+                    mappedComments,
+                    totalCount,
+                    queryInput.pageNumber,
+                    queryInput.pageSize
+                )
+                 res.status(HttpStatus.Ok).send(response)
+    }catch (e: unknown) {
+                errorsHandler(e, res);
+      }
+
+}
+
+createCommentForPostHandler= async(req:RequsetWithParamsAndBodyAndUserId<{ id: string }, CommentInputDto, IdType>,
+    res: Response<CommentViewModel>
+)=> {
+    try{
+    const postId = req.params.id;         
+    const content = req.body.content;
+    if (!req.user) {
+        res.sendStatus(HttpStatus.BadRequest);
+        return;
+    }
+    const userId = req.user.id;
+
+   const newCommentId = await this.commentService.createComment(postId, content, userId)
+   const newComment = await this.commentQueryRepository.findById(newCommentId) 
+   if (!newComment) {
+        
+        res.sendStatus(HttpStatus.NotFound)
+        return; 
+    }
+    res.status(HttpStatus.Created).send(newComment)
+} catch (e: unknown) {
+        errorsHandler(e, res);
+    }
+}
 }

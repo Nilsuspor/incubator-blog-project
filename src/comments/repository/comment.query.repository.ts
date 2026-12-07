@@ -7,14 +7,14 @@ import { Comment } from "../type/comment";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 
 
-export const commentsQueryRepository = {
+export class CommentsQueryRepository  {
     async findById(id: string):Promise<CommentViewModel>{
         const foundComment = await commentCollection.findOne({_id:new ObjectId(id)})
         if (!foundComment){
             throw new NotFoundException('Comment not found')
         }
         return mapToCommentViewModel(foundComment)
-    },
+    }
 
     async findMany(queryDto:CommentQueryInput, postId:string):Promise<{mappedComments:CommentViewModel[]; totalCount:number}>{
          const {

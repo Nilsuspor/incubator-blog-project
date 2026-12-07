@@ -1,9 +1,10 @@
 import { RequestWithParamsAndUserId } from "../../../core/types/request_types";
 import { Response } from "express";
-import { commentsServices } from "../../application/comment.servise";
+import { CommentsServices } from "../../application/comment.servise";
 import { HttpStatus } from "../../../core/types/http-statuses";
 import { errorsHandler } from "../../../core/exceptions/errors-handler";
 import { IdType } from "../../../core/types/id";
+import { commentsService } from "../../../composition-root";
 
 export async function deleteCommentHandler(
     req: RequestWithParamsAndUserId<{id:string}, IdType>, 
@@ -20,7 +21,7 @@ export async function deleteCommentHandler(
     }        
     const userId = req.user.id
 
-        await commentsServices.deleteOne(req.params.id, userId)
+        await commentsService.deleteOne(req.params.id, userId)
         res.sendStatus(HttpStatus.NoContent);
     } catch (e:unknown){
         errorsHandler(e,res)

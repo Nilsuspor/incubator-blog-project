@@ -6,14 +6,21 @@ import { PostQueryRepository } from "./posts/repository/post.query.repository";
 import { PostRepository } from "./posts/repository/post.repository";
 import { PostService } from "./posts/application/post.servise";
 import { PostController } from "./posts/routes/posts-controller";
+import { CommentsRepository } from "./comments/repository/comments.repository";
+import { CommentsQueryRepository } from "./comments/repository/comment.query.repository";
+import { CommentsServices } from "./comments/application/comment.servise";
 
 export const blogsRepository = new BlogsRepository(); 
 export const postRepository = new PostRepository();
+export const commentRepository = new CommentsRepository();
 export const blogsQueryRepository = new BlogsQueryRepository();
 export const postQueryRepository = new PostQueryRepository();
+export const commentsQueryRepository = new CommentsQueryRepository();
 
-const blogsService = new BlogsService(blogsRepository);
-export const postService = new PostService(postRepository);
+export const blogsService = new BlogsService(blogsRepository);
+export const postService = new PostService(postRepository, blogsRepository);
+export const commentsService = new CommentsServices(commentRepository, postRepository)
+
 export const blogsController = new BlogsController(
   blogsService,
   blogsQueryRepository,
@@ -22,4 +29,8 @@ export const blogsController = new BlogsController(
   
 );
 
-export const postController = new PostController(postService, postQueryRepository)
+export const postController = new PostController(postService, 
+  postQueryRepository, 
+  commentsService, 
+  commentsQueryRepository)
+
