@@ -1,10 +1,6 @@
 import { Router } from "express";
 import { POSTS_ROUTES } from "../constants/posts.path";
-import { getPostListHandler } from "./handlers/get-post-list";
-import { getPostHandler } from "./handlers/get-pos";
-import { createPostHandler } from "./handlers/create-post";
-import { updatePostHandler } from "./handlers/update-post";
-import { deletePostHandler } from "./handlers/delete-post";
+
 import { postInputDtoValidation } from "../validation/post.input-dto.validation-middlewares";
 import { inputValidationResultMiddleware } from "../../core/middlewares/validation/input-validation-result.middleware";
 import { idValidation } from "../../core/middlewares/validation/params-id.validation.middleware";
@@ -18,6 +14,7 @@ import { createCommentForPostHandler } from "./handlers/create-comment-for-post"
 import { getCommentsByPostIdHandler } from "./handlers/get-comments-by-blog-id";
 import { CommentSortFields } from "../../comments/routs/input/comment-sort-fields";
 import { commentInputDtoValidation } from "../../comments/validation/comment,input-dto.validation-middlewares";
+import { postController } from "../../composition-root";
 
 export const postsRouter = Router({})
 
@@ -26,13 +23,13 @@ export const postsRouter = Router({})
         paginationAndSortingValidation(PostSortFields),
         inputValidationResultMiddleware,
         sanitizeQueryParams,    
-        use(getPostListHandler));
+        use(postController.getPostListHandler));
 
     postsRouter.get(
         POSTS_ROUTES.BY_ID,
         idValidation,
         inputValidationResultMiddleware,
-        getPostHandler);
+        postController.getPostHandler);
 
     postsRouter.get(POSTS_ROUTES.POST_COMMENTS,
         idValidation,
@@ -46,7 +43,7 @@ export const postsRouter = Router({})
         superAdminGuardMiddleware,
         postInputDtoValidation, 
         inputValidationResultMiddleware, 
-        createPostHandler);
+        postController.createPostHandler);
 
     postsRouter.put(
         POSTS_ROUTES.BY_ID, 
@@ -54,13 +51,13 @@ export const postsRouter = Router({})
         idValidation, 
         postInputDtoValidation,
         inputValidationResultMiddleware, 
-        updatePostHandler);
+        postController.updatePostHandler);
 
     postsRouter.delete(POSTS_ROUTES.BY_ID, 
         superAdminGuardMiddleware,
         idValidation,
         inputValidationResultMiddleware,
-        deletePostHandler)
+        postController.deletePostHandler)
 
     postsRouter.post(POSTS_ROUTES.POST_COMMENTS,
         accessTokenGuard,

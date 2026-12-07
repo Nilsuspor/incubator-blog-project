@@ -1,11 +1,11 @@
 import { CommentQueryInput } from "../../../comments/routes/input/comment-querry.input";
 import { RequestWithParamsAndQuery } from "../../../core/types/request_types";
 import { Response } from "express";
-import { postQueryRepository } from "../../repository/post.query.repository";
 import { commentsQueryRepository } from "../../../comments/repository/comment.query.repository";
 import { buildCommentPagination } from "../../../comments/routes/output/buildCommentPagination";
 import { HttpStatus } from "../../../core/types/http-statuses";
 import { errorsHandler } from "../../../core/exceptions/errors-handler";
+import { postQueryRepository } from "../../../composition-root";
 
 export async function getCommentsByPostId(req: RequestWithParamsAndQuery<{postId:string}, CommentQueryInput>,res: Response){
     try {

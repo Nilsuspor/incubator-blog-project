@@ -1,4 +1,4 @@
-import { RequestWithQuery, RequestWithParams, RequestWithBody, RequestWithParamsAndBody } from "../../core/types/request_types";
+import { RequestWithQuery, RequestWithParams, RequestWithBody, RequestWithParamsAndBody, RequestWithParamsAndQuery } from "../../core/types/request_types";
 import { Response } from "express";
 import { BlogQueryInput } from "./input/blog-query.input";
 import { BlogInputDto } from "../dto/blog.input.dto";
@@ -8,12 +8,20 @@ import { BlogsService } from "../application/blogs.servise";
 import { BlogsQueryRepository } from "../repository/blog.query.repository";
 import { errorsHandler } from "../../core/exceptions/errors-handler";
 import { HttpStatus } from "../../core/types/http-statuses";
+import { PostService } from "../../posts/application/post.servise";
+import { PostQueryRepository } from "../../posts/repository/post.query.repository";
+import { PostQueryInput } from "../../posts/routes/input/post-query.input";
+import { buildPostPagination } from "../../posts/routes/output/post-list-paginated.uotput";
+import { PostInputDto } from "../../posts/dto/post.input.dto";
+import { PostViewModel } from "../../posts/dto/post.view.model";
 
 export class BlogsController {
     constructor(
         private readonly blogsService: BlogsService,
         private readonly blogsQueryRepository: BlogsQueryRepository,
-        
+        private readonly postService:PostService,
+        private readonly postQueryRepository:PostQueryRepository
+
     ) { }
 
     getBlogListHandler = async (
@@ -85,5 +93,37 @@ export class BlogsController {
         }
     };
 
+    getPostsByBlogId = async(req: RequestWithParamsAndQuery<{id:string}, PostQueryInput>, res: Response)=>{
+        try{
+            const blogId = req.params.id;
+            await this.blogsQueryRepository.findByIdOrFail(blogId)
+            const queryInput = req.query;      
+            const { mappedPosts, totalCount } = await this.postQueryRepository.findMany(queryInput, blogId);      
+            
+          
+            const response = buildPostPagination(
+                mappedPosts,
+                totalCount,
+                queryInput.pageNumber,
+                queryInput.pageSize
+            )
+            res.status(HttpStatus.Ok).send(response)
+        }catch (e: unknown) {
+                errorsHandler(e, res);
+      }
+    };
+
+    createPostforBlogHandler = async(
+        req: RequestWithParamsAndBody<{ id: string }, PostInputDto>,res: Response<PostViewModel>)=> {
+        try{
+            const blogId = req.params.id;
+            const newPostId = await this.postService.createPostService(blogId, req.body);
+            const postViewModel = await this.postQueryRepository.findByIdOrFail(newPostId);
+            res.status(HttpStatus.Created).send(postViewModel);
+        } catch (e: unknown) {
+            errorsHandler(e, res);
+        }
+        
+    }
 
 }

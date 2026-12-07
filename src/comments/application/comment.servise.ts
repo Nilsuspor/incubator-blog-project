@@ -1,10 +1,9 @@
 import { ForbiddenException } from "../../core/exceptions/forbidden-exeption";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
-import { postRepository } from "../../posts/repository/post.repository";
 import { userServices } from "../../users/application/user.service";
 import { commentsRepository } from "../repository/comments.repository";
 import { mapCommentInputDtoToComment } from "../utils/mappers/map-comment-input-dto-tocomment.util";
-
+import { postRepository } from "../../composition-root";
 
 export const commentsServices = {
     async createComment(postId: string, content:string, userId: string):Promise<string>{

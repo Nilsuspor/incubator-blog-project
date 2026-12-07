@@ -7,9 +7,7 @@ import { superAdminGuardMiddleware } from "../../auth/middlewares/super_admin.gu
 import { paginationAndSortingValidation } from "../../core/middlewares/validation/query-pagination-sorting.validation.middleware";
 import { BlogSortFields } from "./input/blog-sort-field";
 import { sanitizeQueryParams } from "../../core/middlewares/validation/sanitize-query-middleware";
-import { getPostsByBlogId } from "./handlers/get-posts-by-blog-id";
 import { PostSortFields } from "../../posts/routes/input/post-sort-fields";
-import { createPostforBlogHandler } from "./handlers/create-post-for-blog";
 import { postForBlogInputValidation } from "../../posts/validation/post.input-dto.validation-middlewares";
 import { use } from "../../core/utils/express-utils";
 import { blogsController } from "../../composition-root";
@@ -35,7 +33,7 @@ export const blogsRouter = Router({})
        paginationAndSortingValidation(PostSortFields),
         inputValidationResultMiddleware, 
         sanitizeQueryParams,
-        use(getPostsByBlogId));
+        use(blogsController.getPostsByBlogId));
 
 
    blogsRouter.post(
@@ -51,7 +49,7 @@ export const blogsRouter = Router({})
       superAdminGuardMiddleware,
       postForBlogInputValidation,
       inputValidationResultMiddleware, 
-      createPostforBlogHandler);
+      blogsController.createPostforBlogHandler);
 
     blogsRouter.put(
       BLOGS_ROUTES.BY_ID,
