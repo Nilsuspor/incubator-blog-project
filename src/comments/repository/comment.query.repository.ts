@@ -2,7 +2,7 @@ import { commentCollection } from "../../db/collections";
 import { CommentViewModel } from "../dto/comment.view.model";
 import { ObjectId, Filter } from "mongodb";
 import { mapToCommentViewModel } from "../utils/mappers/map-comment-to-view-model";
-import { CommentQueryInput } from "../routes/input/comment-querry.input";
+import { CommentQueryInput } from "../dto/input/comment-querry.input";
 import { Comment } from "../type/comment";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 

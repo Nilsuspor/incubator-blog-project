@@ -10,7 +10,7 @@ import { buildPostPagination } from "./output/post-list-paginated.uotput";
 import { PostInputDto } from "../dto/post.input.dto";
 import { CommentsServices } from "../../comments/application/comment.servise";
 import { CommentsQueryRepository } from "../../comments/repository/comment.query.repository";
-import { CommentQueryInput } from "../../comments/routes/input/comment-querry.input";
+import { CommentQueryInput } from "../../comments/dto/input/comment-querry.input";
 import { buildCommentPagination } from "../../comments/routs/output/comment-list-pagination-output";
 import { CommentInputDto } from "../../comments/dto/comment.input.dto";
 import { CommentViewModel } from "../../comments/dto/comment.view.model";

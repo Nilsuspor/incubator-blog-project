@@ -1,4 +1,4 @@
-import { CommentViewModel } from "../../dto/comment.view.model"
+import { CommentViewModel } from "../comment.view.model"
 
 export function buildCommentPagination(
     items: CommentViewModel[],

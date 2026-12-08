@@ -9,6 +9,7 @@ import { PostController } from "./posts/routes/posts-controller";
 import { CommentsRepository } from "./comments/repository/comments.repository";
 import { CommentsQueryRepository } from "./comments/repository/comment.query.repository";
 import { CommentsServices } from "./comments/application/comment.servise";
+import { CommentsController } from "./comments/routs/comments-controller";
 
 export const blogsRepository = new BlogsRepository(); 
 export const postRepository = new PostRepository();
@@ -29,8 +30,14 @@ export const blogsController = new BlogsController(
   
 );
 
-export const postController = new PostController(postService, 
+export const postController = new PostController(
+  postService, 
   postQueryRepository, 
   commentsService, 
-  commentsQueryRepository)
+  commentsQueryRepository
+);
 
+export const commentsController = new CommentsController(
+  commentsQueryRepository, 
+  commentsService
+);
