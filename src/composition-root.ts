@@ -14,6 +14,8 @@ import { UserServices } from "./users/application/user.service";
 import { UserRepository } from "./users/repository/user.repository";
 import { UserQueryRepository } from "./users/repository/users.query.repository";
 import { UsersController } from "./users/router/users-controller";
+import { AuthServices } from "./auth/application/auth.service";
+import { AuthController } from "./auth/router/auth-controller";
 
 export const blogsRepository = new BlogsRepository(); 
 export const postRepository = new PostRepository();
@@ -27,6 +29,8 @@ export const blogsService = new BlogsService(blogsRepository);
 export const postService = new PostService(postRepository, blogsRepository);
 export const userService = new UserServices(userRepository)
 export const commentsService = new CommentsServices(commentRepository, postRepository, userService)
+export const authService = new AuthServices()
+
 
 export const blogsController = new BlogsController(
   blogsService,
@@ -51,3 +55,8 @@ export const commentsController = new CommentsController(
 export const userController = new UsersController(
   userService,
   userQueryRepository)
+
+
+  export const authController = new AuthController(
+    authService,
+     userQueryRepository)

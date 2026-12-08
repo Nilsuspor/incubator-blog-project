@@ -1,5 +1,4 @@
 import { Result } from "../../core/result/result.type";
-import { UserRepository } from "../../users/repository/user.repository"
 import { bcryptService } from "../adapters/bcrypt.service";
 import { ResultStatus } from "../../core/result/resultCode";
 import { jwtService } from "../adapters/jwt.service";
@@ -14,14 +13,14 @@ import { createUserEntity } from "../../users/types/user.factory";
 import { sessionRepository } from "../../sessions/repository/session.repository";
 import { userRepository } from "../../composition-root";
 
-export const AuthServices = {
+export class AuthServices  {
     async loginUser(
         loginOrEmail:string,
         password:string,
         ip: string,
         title: string
     ):Promise<Result<{accessToken:string, refreshToken:string}|null>>{
-        const result = await AuthServices.checkUserCredentials(loginOrEmail, password);
+        const result = await this.checkUserCredentials(loginOrEmail, password);
         if (result.status !== ResultStatus.Success || !result.data)
             return {
             status: ResultStatus.Unauthorized,
@@ -54,7 +53,7 @@ export const AuthServices = {
       extensions: [],
     };
 
-    },
+    }
 
 
 async refreshUserTokens(
@@ -90,7 +89,7 @@ async refreshUserTokens(
     data: { accessToken, refreshToken },
     extensions: [],
   };
-},
+}
     async checkUserCredentials(loginOrEmail:string, password:string):Promise<Result<WithId<User> | null>>{
        const user = await userRepository.findByLoginOrEmail(loginOrEmail, loginOrEmail)
         if (!user) 
@@ -114,7 +113,7 @@ async refreshUserTokens(
       data: user,
       extensions: [],
     };
-},
+  }
 
 async registerUser(dto: RegistrationDto): Promise<Result<null>> {
   const { login, email, password } = dto;
@@ -153,7 +152,7 @@ async registerUser(dto: RegistrationDto): Promise<Result<null>> {
     data: null,
     extensions: [],
   };
-},
+}
 
 async confirmUser(code:string): Promise<Result<null>>{
   const user = await userRepository.findByConfirmationCode(code)
@@ -185,7 +184,7 @@ if (user.emailConfirmation.isConfirmed) {
     data: null,
     extensions: [],
   };
-},
+}
 
 async emailResending(email:string): Promise<Result<null>>{
   const user = await userRepository.findByLoginOrEmail(email, email)
@@ -223,7 +222,7 @@ async emailResending(email:string): Promise<Result<null>>{
       extensions: [],
     };
       
-}, 
+}
 
 async logOut(userId: string, deviceId: string): Promise<Result<null>> {
   await sessionRepository.deleteByDeviceId(deviceId, userId);
@@ -233,6 +232,6 @@ async logOut(userId: string, deviceId: string): Promise<Result<null>> {
     data: null,
     extensions: [],
   };
-},
+}
 
 }
