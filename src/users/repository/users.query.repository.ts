@@ -7,7 +7,7 @@ import { UserViewModel } from "../dto/user.view.model";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 
 
-export const userQueryRepository = {
+export class UserQueryRepository {
 
     async findMany(queryDto:UserQueryInput
 
@@ -45,7 +45,7 @@ export const userQueryRepository = {
              ] );
      const mappedUsers = items.map(user =>mapToUserViewModel(user))
     return {mappedUsers, totalCount}
-    },
+    }
 
 
     async findById(id:string):Promise<UserViewModel|null>{
@@ -58,7 +58,7 @@ export const userQueryRepository = {
         }
         const mappedUser = mapToUserViewModel(foundUser)
         return mappedUser
-    },
+    }
 
     async findByIdOrFail(id:string):Promise<UserViewModel>{
         const foundUser = await this.findById(id)

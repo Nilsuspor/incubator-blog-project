@@ -1,5 +1,5 @@
 import { Result } from "../../core/result/result.type";
-import { userRepository } from "../../users/repository/user.repository"
+import { UserRepository } from "../../users/repository/user.repository"
 import { bcryptService } from "../adapters/bcrypt.service";
 import { ResultStatus } from "../../core/result/resultCode";
 import { jwtService } from "../adapters/jwt.service";
@@ -12,6 +12,7 @@ import { emailExamples } from "../adapters/emailExamples";
 import { RegistrationDto } from "../dto/registration.dto";
 import { createUserEntity } from "../../users/types/user.factory";
 import { sessionRepository } from "../../sessions/repository/session.repository";
+import { userRepository } from "../../composition-root";
 
 export const AuthServices = {
     async loginUser(

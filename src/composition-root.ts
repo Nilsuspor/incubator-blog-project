@@ -10,17 +10,23 @@ import { CommentsRepository } from "./comments/repository/comments.repository";
 import { CommentsQueryRepository } from "./comments/repository/comment.query.repository";
 import { CommentsServices } from "./comments/application/comment.servise";
 import { CommentsController } from "./comments/routs/comments-controller";
+import { UserServices } from "./users/application/user.service";
+import { UserRepository } from "./users/repository/user.repository";
+import { UserQueryRepository } from "./users/repository/users.query.repository";
+import { UsersController } from "./users/router/users-controller";
 
 export const blogsRepository = new BlogsRepository(); 
 export const postRepository = new PostRepository();
 export const commentRepository = new CommentsRepository();
+export const userRepository = new UserRepository();
 export const blogsQueryRepository = new BlogsQueryRepository();
 export const postQueryRepository = new PostQueryRepository();
 export const commentsQueryRepository = new CommentsQueryRepository();
-
+export const userQueryRepository = new UserQueryRepository()
 export const blogsService = new BlogsService(blogsRepository);
 export const postService = new PostService(postRepository, blogsRepository);
-export const commentsService = new CommentsServices(commentRepository, postRepository)
+export const userService = new UserServices(userRepository)
+export const commentsService = new CommentsServices(commentRepository, postRepository, userService)
 
 export const blogsController = new BlogsController(
   blogsService,
@@ -41,3 +47,7 @@ export const commentsController = new CommentsController(
   commentsQueryRepository, 
   commentsService
 );
+
+export const userController = new UsersController(
+  userService,
+  userQueryRepository)
