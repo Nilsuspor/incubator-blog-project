@@ -16,12 +16,16 @@ import { UserQueryRepository } from "./users/repository/users.query.repository";
 import { UsersController } from "./users/router/users-controller";
 import { AuthServices } from "./auth/application/auth.service";
 import { AuthController } from "./auth/router/auth-controller";
+import { AuthRepository } from "./auth/repository/auth-repository";
+import { SessionRepository } from "./sessions/repository/session.repository";
 
 export const blogsRepository = new BlogsRepository();
 export const postRepository = new PostRepository();
 export const commentRepository = new CommentsRepository();
 export const userRepository = new UserRepository();
+export const sessionRepository = new SessionRepository();
 export const blogsQueryRepository = new BlogsQueryRepository();
+export const authRepository = new AuthRepository();
 export const postQueryRepository = new PostQueryRepository();
 export const commentsQueryRepository = new CommentsQueryRepository();
 export const userQueryRepository = new UserQueryRepository()
@@ -29,7 +33,7 @@ export const blogsService = new BlogsService(blogsRepository);
 export const postService = new PostService(postRepository, blogsRepository);
 export const userService = new UserServices(userRepository)
 export const commentsService = new CommentsServices(commentRepository, postRepository, userService)
-export const authService = new AuthServices()
+export const authService = new AuthServices(sessionRepository, authRepository, userRepository)
 
 
 export const blogsController = new BlogsController(
@@ -59,4 +63,5 @@ export const userController = new UsersController(
 
 export const authController = new AuthController(
   authService,
+  authRepository,
   userQueryRepository)

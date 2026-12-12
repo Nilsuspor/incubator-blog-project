@@ -1,5 +1,5 @@
 import { Result } from "../../core/result/result.type"
-import { sessionRepository } from "../repository/session.repository"
+import { SessionRepository } from "../repository/session.repository"
 import { ResultStatus } from "../../core/result/resultCode"
 
 export const sessionServices = {
@@ -7,7 +7,7 @@ export const sessionServices = {
         userId:string,
         deviceId:string
     ): Promise<Result<null>>{
-    await sessionRepository.deleteOtherSessions(userId, deviceId)
+    await SessionRepository.deleteOtherSessions(userId, deviceId)
       return {
          status: ResultStatus.Success,
          data: null,
@@ -17,7 +17,7 @@ export const sessionServices = {
 
 
     async deleteSessionByDeviceId(userId: string, deviceId: string): Promise<Result<null>> {
-  const foundSession = await sessionRepository.findByDeviceId(deviceId);
+  const foundSession = await SessionRepository.findByDeviceId(deviceId);
 
   if (!foundSession) {
     return {
@@ -35,7 +35,7 @@ export const sessionServices = {
     };
   }
 
-  await sessionRepository.deleteByDeviceId(deviceId, userId);
+  await SessionRepository.deleteByDeviceId(deviceId, userId);
 
   return {
     status: ResultStatus.Success,

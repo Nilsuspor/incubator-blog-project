@@ -12,10 +12,12 @@ import { ValidationErrorDto } from "../../core/types/validation-error";
 import { IdType } from "../../core/types/id";
 import { MeViewModel } from "../dto/me.view.model";
 import { UserQueryRepository } from "../../users/repository/users.query.repository";
+import { AuthRepository } from "../repository/auth-repository";
 
 export class AuthController {
     constructor(
         private readonly authService: AuthServices,
+        private readonly authRepository: AuthRepository,
         private readonly userQueryRepository: UserQueryRepository
     ) { }
 

@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { HttpStatus } from "../../core/types/http-statuses";
 import { jwtService } from "../adapters/jwt.service";
-import { sessionRepository } from "../../sessions/repository/session.repository";
+import { SessionRepository } from "../../sessions/repository/session.repository";
 
 export async function refreshTokenGuard(
     req: Request,
@@ -20,7 +20,7 @@ export async function refreshTokenGuard(
     return;
   }
 
-  const session = await sessionRepository.findByDeviceId(payload.deviceId);
+  const session = await SessionRepository.findByDeviceId(payload.deviceId);
   if (!session) {
     res.sendStatus(HttpStatus.Unauthorized);
     return;

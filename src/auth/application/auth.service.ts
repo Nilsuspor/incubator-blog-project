@@ -10,10 +10,17 @@ import { nodemailerService } from "../adapters/nodemailer.service";
 import { emailExamples } from "../adapters/emailExamples";
 import { RegistrationDto } from "../dto/registration.dto";
 import { createUserEntity } from "../../users/types/user.factory";
-import { sessionRepository } from "../../sessions/repository/session.repository";
-import { userRepository } from "../../composition-root";
+import { SessionRepository } from "../../sessions/repository/session.repository";
+import { AuthRepository } from "../repository/auth-repository";
+import { UserRepository } from "../../users/repository/user.repository";
 
 export class AuthServices  {
+  constructor(
+    private readonly sessionRepository: SessionRepository, 
+    private readonly authRepository: AuthRepository,
+    private readonly userRepository: UserRepository
+  ){}
+
     async loginUser(
         loginOrEmail:string,
         password:string,
@@ -39,7 +46,7 @@ export class AuthServices  {
           throw new Error('Failed to decode newly created refresh token');
   }
 
-  await sessionRepository.create({
+  await this.sessionRepository.create({
     userId,
     deviceId,
     ip,
@@ -60,7 +67,7 @@ async refreshUserTokens(
   userId: string,
   deviceId: string
 ): Promise<Result<{ accessToken: string; refreshToken: string } | null>> {
-  const user = await userRepository.findById(userId);
+  const user = await this.userRepository.findById(userId);
   if (!user) {
     return {
       status: ResultStatus.Unauthorized,
@@ -78,7 +85,7 @@ async refreshUserTokens(
     throw new Error('Failed to decode newly created refresh token');
   }
 
-  await sessionRepository.updateSession(
+  await this.sessionRepository.updateSession(
     deviceId,
     new Date(payload.iat * 1000).toISOString(),
     new Date(payload.exp * 1000)
@@ -91,7 +98,7 @@ async refreshUserTokens(
   };
 }
     async checkUserCredentials(loginOrEmail:string, password:string):Promise<Result<WithId<User> | null>>{
-       const user = await userRepository.findByLoginOrEmail(loginOrEmail, loginOrEmail)
+       const user = await this.userRepository.findByLoginOrEmail(loginOrEmail, loginOrEmail)
         if (!user) 
             return {
              status: ResultStatus.NotFound,
@@ -117,7 +124,7 @@ async refreshUserTokens(
 
 async registerUser(dto: RegistrationDto): Promise<Result<null>> {
   const { login, email, password } = dto;
-  const existingUser = await userRepository.findByLoginOrEmail(login, email);
+  const existingUser = await this.userRepository.findByLoginOrEmail(login, email);
 
   if (existingUser) {
     const field = existingUser.email === email ? 'email' : 'login';
@@ -137,12 +144,12 @@ async registerUser(dto: RegistrationDto): Promise<Result<null>> {
     isConfirmed: false,
   });
 
-  await userRepository.create(newUser);
+  await this.userRepository.create(newUser);
 
   nodemailerService
     .sendEmail(
       newUser.email,
-      newUser.emailConfirmation.confirmationCode,
+    (  newUser.emailConfirmation.confirmationCode),
       emailExamples.registrationEmail
     )
     .catch((er) => console.error('error in send email:', er));
@@ -155,7 +162,7 @@ async registerUser(dto: RegistrationDto): Promise<Result<null>> {
 }
 
 async confirmUser(code:string): Promise<Result<null>>{
-  const user = await userRepository.findByConfirmationCode(code)
+  const user = await this.userRepository.findByConfirmationCode(code)
   if (!user) {
     return {
       status: ResultStatus.BadRequest,
@@ -178,7 +185,7 @@ if (user.emailConfirmation.isConfirmed) {
     };
   }
 
-  await userRepository.activateUser(user._id.toString())
+  await this.userRepository.activateUser(user._id.toString())
   return {
     status: ResultStatus.Success,
     data: null,
@@ -187,7 +194,7 @@ if (user.emailConfirmation.isConfirmed) {
 }
 
 async emailResending(email:string): Promise<Result<null>>{
-  const user = await userRepository.findByLoginOrEmail(email, email)
+  const user = await this.userRepository.findByLoginOrEmail(email, email)
   if (!user) {
     return {
       status: ResultStatus.BadRequest,
@@ -208,7 +215,7 @@ async emailResending(email:string): Promise<Result<null>>{
         minutes:30,
       })
 
-  await userRepository.refreshCode(email, newCode, newExpDate)
+  await this.userRepository.refreshCode(email, newCode, newExpDate)
 
     nodemailerService
   .sendEmail(
@@ -225,13 +232,71 @@ async emailResending(email:string): Promise<Result<null>>{
 }
 
 async logOut(userId: string, deviceId: string): Promise<Result<null>> {
-  await sessionRepository.deleteByDeviceId(deviceId, userId);
+  await this.sessionRepository.deleteByDeviceId(deviceId, userId);
 
   return {
     status: ResultStatus.Success,
     data: null,
     extensions: [],
   };
+}
+
+async passwordRecovery(email:string): Promise<Result<null>>{
+    const existingUser = await this.userRepository.findByLoginOrEmail(email, email);
+    if(!existingUser){
+       return {
+      status: ResultStatus.Success,
+      data: null,
+      extensions: [],
+    };
+    }
+
+    const recoveryData = {
+      userId:existingUser._id.toString(),
+      recoveryCode:randomUUID(),
+      expirationDate:add(new Date(), { hours: 1, minutes: 30 })
+    }
+    
+    await this.authRepository.saveRecoveryCode(recoveryData)
+
+    nodemailerService.sendEmail(
+      existingUser.email, 
+      recoveryData.recoveryCode, 
+      emailExamples.passwordRecovery)
+      .catch((er) => console.error('error in send email:', er));
+
+    return {
+      status: ResultStatus.Success,
+      data: null,
+      extensions: [],
+    };
+}
+
+async updatePassword(newPassword:string, recoveryCode:string):Promise<Result<null>>{
+ 
+  const foundRecoveryData = await this.authRepository.findByRecoveryCode(recoveryCode)
+  if (!foundRecoveryData||foundRecoveryData.expirationDate< new Date()){
+    return {
+      status: ResultStatus.BadRequest,
+      data: null,
+      errorMessage: 'Bad Request',
+      extensions: [{ field: 'recoveryCode', message: 'wrong code'}]
+    }
+  }
+  
+  const newPasswordHash = await bcryptService.generateHash(newPassword)
+  
+  await this.userRepository.updatePasswordHash(
+    foundRecoveryData.userId, 
+    newPasswordHash
+  )
+
+  await this.authRepository.deleteRecoveryCodeByUserId(foundRecoveryData.userId)
+   return {
+      status: ResultStatus.Success,
+      data: null,
+      extensions: [],
+    };
 }
 
 }

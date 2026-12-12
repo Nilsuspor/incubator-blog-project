@@ -1,6 +1,6 @@
 import { ObjectId, WithId} from "mongodb";
 import { User } from "../types/user";
-import { userCollection } from "../../db/collections";
+import {  userCollection } from "../../db/collections";
 
 
 export class UserRepository  {
@@ -50,5 +50,9 @@ export class UserRepository  {
       return refreshCodeResult.modifiedCount>0
     }
 
-    
+    async updatePasswordHash(id:string, newPasswordHash:string):Promise<boolean>{
+        const updateResult = await userCollection.updateOne({_id:new ObjectId(id)}, {$set:{passwordHash:newPasswordHash}})
+        
+        return updateResult.matchedCount>0
+    }
 }
