@@ -169,4 +169,28 @@ export class AuthController {
 
         return res.status(HttpStatus.Ok).send(meViewModel);
     }
+
+    passwordRecoveryHandler = async(req:RequestWithBody<{email:string}>, res:Response) =>{
+        try{
+            await this.authService.passwordRecovery(req.body.email)
+            res.sendStatus(HttpStatus.NoContent);
+        }catch (e: unknown) {
+            errorsHandler(e, res);
+        }
+    }
+
+    updatePasswordHandler = async(req: RequestWithBody<{newPassword:string, recoveryCode:string}>, res: Response)=>{
+        try{
+            const result = await this.authService.updatePassword(req.body.newPassword, req.body.recoveryCode)
+             if (result.status === ResultStatus.BadRequest) {
+                res.status(HttpStatus.BadRequest).send({ errorsMessages: result.extensions })
+                return;
+            }
+
+             res.sendStatus(HttpStatus.NoContent);
+
+        }catch (e: unknown) {
+            errorsHandler(e, res);
+        }
+    }
 }

@@ -1,23 +1,22 @@
 import { Router } from "express";
 import { SECURITY_ROUTES } from "../constants/security.path";
 import { refreshTokenGuard } from "../../auth/middlewares/refresh-token.guard.middleware";
-import { getActiveSessionsHandler } from "./handlers/get-active-sessions.handler";
-import { deleteOtherSessionsHandler } from "./handlers/delete-other-sessions.handler";
-import { deleteSessionByDeviceIdHandler } from "./handlers/delete-session-by-id.handler";
+import { sessionsController } from "../../composition-root";
+
 
 export const sessionsRouter = Router({})
 
 sessionsRouter.get(SECURITY_ROUTES.DEVICES,
     refreshTokenGuard,
-    getActiveSessionsHandler
+    sessionsController.getActiveSessionsHandler
 )
 
 sessionsRouter.delete(SECURITY_ROUTES.DEVICES,
     refreshTokenGuard,
-    deleteOtherSessionsHandler
+    sessionsController.deleteOtherSessionsHandler
 )
 
 sessionsRouter.delete(SECURITY_ROUTES.DEVICE_BY_ID,
     refreshTokenGuard,
-    deleteSessionByDeviceIdHandler
+    sessionsController.deleteSessionByDeviceIdHandler
 )
