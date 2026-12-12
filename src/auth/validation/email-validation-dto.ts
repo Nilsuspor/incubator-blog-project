@@ -1,6 +1,6 @@
 import { body } from 'express-validator';
 
-export const emailResendingValidation = [
+export const emailValidation = [
   body('email')
     .isString().withMessage('Email must be a string')
     .trim()

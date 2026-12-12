@@ -68,7 +68,8 @@ export const userController = new UsersController(
 
 export const authController = new AuthController(
   authService,
-  authRepository,
   userQueryRepository)
 
-export const sessionsController = new SessionsController(sessionService,sessionsQueryRepository)
+export const sessionsController = new SessionsController(
+  sessionService,
+  sessionsQueryRepository)
