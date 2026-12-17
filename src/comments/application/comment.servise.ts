@@ -1,3 +1,4 @@
+import { injectable } from 'inversify';
 import { ForbiddenException } from "../../core/exceptions/forbidden-exeption";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 import { UserServices } from "../../users/application/user.service";
@@ -5,6 +6,7 @@ import { CommentsRepository } from "../repository/comments.repository";
 import { mapCommentInputDtoToComment } from "../utils/mappers/map-comment-input-dto-tocomment.util";
 import { PostRepository } from "../../posts/repository/post.repository";
 
+@injectable()
 export class CommentsServices  {
     constructor(private readonly commentRepository:CommentsRepository,
                 private readonly postRepository:PostRepository,

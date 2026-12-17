@@ -1,3 +1,4 @@
+import { injectable } from "inversify";
 import { SessionServices } from "../application/sessions.service";
 import { SessionQueryRepository } from "../repository/session.query.repository";
 import { Response, Request } from "express";
@@ -8,6 +9,7 @@ import { resultCodeToHttpException } from "../../core/result/resulstCodeToHttpEx
 import { RequestWithParams } from "../../core/types/request_types";
 import { ResultStatus } from "../../core/result/resultCode";
 
+@injectable()
 export class SessionsController {
     constructor (
         private readonly sessionsService: SessionServices,

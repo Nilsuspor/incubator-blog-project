@@ -1,3 +1,4 @@
+import { injectable } from 'inversify';
 import { UserInputDto } from "../dto/user.input.dto";
 import { UserRepository } from "../repository/user.repository";
 import { User } from "../types/user";
@@ -7,7 +8,7 @@ import { WithId } from "mongodb";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 import { createUserEntity } from "../types/user.factory";
 
-
+@injectable()
 export class UserServices {
   constructor(
       private readonly userRepository:UserRepository 

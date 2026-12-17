@@ -1,7 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { HttpStatus } from "../../core/types/http-statuses";
 import { jwtService } from "../adapters/jwt.service";
-
 import { sessionRepository } from "../../composition-root";
 
 export async function refreshTokenGuard(

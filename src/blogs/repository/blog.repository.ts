@@ -1,9 +1,10 @@
 
+import { injectable } from 'inversify';
 import { Blog } from "../types/blogs";
 import { blogCollection } from "../../db/collections";
 import { ObjectId } from "mongodb";
 
-
+@injectable()
 export class BlogsRepository  {
      
     async createBlog(newBlog : Blog): Promise<string>{

@@ -1,3 +1,4 @@
+import { injectable } from 'inversify';
 import { ObjectId, Filter } from "mongodb";
 import { UserQueryInput } from "../router/input/user-query.input";
 import { User } from "../types/user";
@@ -6,7 +7,7 @@ import { mapToUserViewModel } from "../utils/mappers/map-to-user-view-model-unit
 import { UserViewModel } from "../dto/user.view.model";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 
-
+@injectable()
 export class UserQueryRepository {
 
     async findMany(queryDto:UserQueryInput

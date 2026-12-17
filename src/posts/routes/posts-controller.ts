@@ -1,3 +1,4 @@
+import { injectable } from "inversify";
 import { PostService } from "../application/post.servise";
 import { PostQueryRepository } from "../repository/post.query.repository";
 import { RequestWithQuery, RequestWithParams, RequestWithBody, RequestWithParamsAndBody, RequestWithParamsAndQuery,RequsetWithParamsAndBodyAndUserId } from "../../core/types/request_types";
@@ -16,7 +17,7 @@ import { CommentInputDto } from "../../comments/dto/comment.input.dto";
 import { CommentViewModel } from "../../comments/dto/comment.view.model";
 import { IdType } from "../../core/types/id";
 
-
+@injectable()
 export class PostController {
     constructor(
         private readonly postServise: PostService,

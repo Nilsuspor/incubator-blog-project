@@ -1,8 +1,10 @@
+import { injectable } from 'inversify';
 import { BlogsRepository } from "../repository/blog.repository";
 import { BlogInputDto } from "../dto/blog.input.dto";
 import { mapBlogInputDtoToBlog } from "../utils/mappers/map-blog-input-dto-to-blog.util";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 
+@injectable()
 export class BlogsService {
   constructor(private readonly blogsRepository: BlogsRepository) {}
 

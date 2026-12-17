@@ -1,8 +1,10 @@
+import { injectable } from 'inversify';
 import { Comment } from "../type/comment";
 import { ObjectId, WithId } from "mongodb";
 import { commentCollection } from "../../db/collections";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 
+@injectable()
 export class CommentsRepository  {
     async createComment(newComment: Comment):Promise<string>{
         const insertResult = await commentCollection.insertOne(newComment)

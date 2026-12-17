@@ -1,3 +1,4 @@
+import { injectable } from 'inversify';
 import { RequestWithBody, RequestWithUserId } from "../../core/types/request_types";
 import { AuthServices } from "../application/auth.service";
 import { RegistrationDto } from "../dto/registration.dto";
@@ -13,6 +14,7 @@ import { IdType } from "../../core/types/id";
 import { MeViewModel } from "../dto/me.view.model";
 import { UserQueryRepository } from "../../users/repository/users.query.repository";
 
+@injectable()
 export class AuthController {
     constructor(
         private readonly authService: AuthServices,

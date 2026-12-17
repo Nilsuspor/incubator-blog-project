@@ -1,8 +1,9 @@
+import { injectable } from 'inversify';
 import { ObjectId, WithId} from "mongodb";
 import { User } from "../types/user";
 import {  userCollection } from "../../db/collections";
 
-
+@injectable()
 export class UserRepository  {
 
     async create(newUser: User):Promise<string>{

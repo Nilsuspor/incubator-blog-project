@@ -1,3 +1,4 @@
+import { injectable } from 'inversify';
 import { PostInputDto } from "../dto/post.input.dto"
 import { PostRepository } from "../repository/post.repository"
 import { mapPostInputDtoToPost } from "../utils/mappers/map-post-input-dto-to-post.util"
@@ -6,6 +7,7 @@ import { WithId } from "mongodb"
 import { Post } from "../types/posts"
 import { BlogsRepository } from "../../blogs/repository/blog.repository"
 
+@injectable()
 export class PostService {
     constructor(private readonly postRepository: PostRepository,
                 private readonly blogRepository: BlogsRepository

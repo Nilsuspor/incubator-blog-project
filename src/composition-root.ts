@@ -1,3 +1,5 @@
+import 'reflect-metadata';
+import { Container } from 'inversify';
 import { BlogsRepository } from "./blogs/repository/blog.repository";
 import { BlogsQueryRepository } from "./blogs/repository/blog.query.repository";
 import { BlogsService } from "./blogs/application/blogs.servise";
@@ -22,54 +24,37 @@ import { SessionServices } from "./sessions/application/sessions.service";
 import { SessionQueryRepository } from "./sessions/repository/session.query.repository";
 import { SessionsController } from "./sessions/routes/sessions.controller";
 
-export const blogsRepository = new BlogsRepository();
-export const postRepository = new PostRepository();
-export const commentRepository = new CommentsRepository();
-export const userRepository = new UserRepository();
-export const sessionRepository = new SessionRepository();
-export const blogsQueryRepository = new BlogsQueryRepository();
-export const authRepository = new AuthRepository();
-export const postQueryRepository = new PostQueryRepository();
-export const commentsQueryRepository = new CommentsQueryRepository();
-export const userQueryRepository = new UserQueryRepository();
-export const sessionsQueryRepository = new SessionQueryRepository()
-export const blogsService = new BlogsService(blogsRepository);
-export const postService = new PostService(postRepository, blogsRepository);
-export const userService = new UserServices(userRepository)
-export const commentsService = new CommentsServices(commentRepository, postRepository, userService)
-export const authService = new AuthServices(sessionRepository, authRepository, userRepository)
-export const sessionService = new SessionServices(sessionRepository)
+  export const container = new Container();
 
+  container.bind(BlogsRepository).to(BlogsRepository);
+  container.bind(PostRepository).to(PostRepository);
+  container.bind(CommentsRepository).to(CommentsRepository);
+  container.bind(UserRepository).to(UserRepository);
+  container.bind(SessionRepository).to(SessionRepository);
+  container.bind(BlogsQueryRepository).to(BlogsQueryRepository);
+  container.bind(AuthRepository).to(AuthRepository);
+  container.bind(PostQueryRepository).to(PostQueryRepository);
+  container.bind(CommentsQueryRepository).to(CommentsQueryRepository);
+  container.bind(UserQueryRepository).to(UserQueryRepository);
+  container.bind(SessionQueryRepository).to(SessionQueryRepository);
+  container.bind(BlogsService).to(BlogsService);
+  container.bind(PostService).to(PostService);
+  container.bind(UserServices).to(UserServices);
+  container.bind(CommentsServices).to(CommentsServices);
+  container.bind(AuthServices).to(AuthServices);
+  container.bind(SessionServices).to(SessionServices);
+  container.bind(BlogsController).to(BlogsController);
+  container.bind(PostController).to(PostController);
+  container.bind(CommentsController).to(CommentsController);
+  container.bind(UsersController).to(UsersController);
+  container.bind(AuthController).to(AuthController);
+  container.bind(SessionsController).to(SessionsController);
 
-export const blogsController = new BlogsController(
-  blogsService,
-  blogsQueryRepository,
-  postService,
-  postQueryRepository,
-
-);
-
-export const postController = new PostController(
-  postService,
-  postQueryRepository,
-  commentsService,
-  commentsQueryRepository
-);
-
-export const commentsController = new CommentsController(
-  commentsQueryRepository,
-  commentsService
-);
-
-export const userController = new UsersController(
-  userService,
-  userQueryRepository)
-
-
-export const authController = new AuthController(
-  authService,
-  userQueryRepository)
-
-export const sessionsController = new SessionsController(
-  sessionService,
-  sessionsQueryRepository)
+export const blogsController = container.get(BlogsController)
+export const postController =container.get(PostController)
+export const commentsController =container.get(CommentsController)
+export const userController =container.get(UsersController)
+export const authController =container.get(AuthController)
+export const sessionsController =container.get(SessionsController)
+export const sessionRepository =container.get(SessionRepository)
+export const blogsQueryRepository =container.get(BlogsQueryRepository)

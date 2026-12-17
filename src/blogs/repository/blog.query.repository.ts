@@ -1,3 +1,4 @@
+import { injectable } from 'inversify';
 import { Blog } from "../types/blogs";
 import { blogCollection } from "../../db/collections";
 import { ObjectId, Filter } from "mongodb";
@@ -6,6 +7,8 @@ import { mapToBlogViewModel } from "../utils/mappers/map-to-blog-view-model.util
 import { BlogViewModel } from "../dto/blog.view.model";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 
+
+@injectable()
 export class BlogsQueryRepository {
 
       async findMany(queryDto:BlogQueryInput

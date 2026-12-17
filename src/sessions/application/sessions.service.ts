@@ -1,7 +1,9 @@
+import { injectable } from 'inversify';
 import { Result } from "../../core/result/result.type"
 import { SessionRepository } from "../repository/session.repository"
 import { ResultStatus } from "../../core/result/resultCode"
 
+@injectable()
 export class SessionServices {
   constructor(
     private readonly sessionRepository:SessionRepository 

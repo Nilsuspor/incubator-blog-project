@@ -1,3 +1,5 @@
+import { injectable } from 'inversify';
+
 import { CommentsServices } from "../application/comment.servise";
 import { Response } from 'express';
 import { CommentsQueryRepository } from "../repository/comment.query.repository";
@@ -8,7 +10,7 @@ import { HttpStatus } from "../../core/types/http-statuses";
 import { errorsHandler } from "../../core/exceptions/errors-handler";
 import { IdType } from "../../core/types/id";
 
-
+@injectable()
 export class CommentsController {
     constructor(
         private readonly commentsQueryRepository: CommentsQueryRepository,

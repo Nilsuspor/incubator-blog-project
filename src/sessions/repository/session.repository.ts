@@ -1,8 +1,9 @@
+import { injectable } from 'inversify';
 import { sessionsCollection } from "../../db/collections";
 import { SessionDb } from "../types/session";
 import { WithId } from 'mongodb';
 
-
+@injectable()
 export class SessionRepository  {
     async create(session: SessionDb): Promise<void> {
     await sessionsCollection.insertOne(session);

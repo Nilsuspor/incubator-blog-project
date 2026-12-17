@@ -1,3 +1,4 @@
+import { injectable } from 'inversify';
 import { UserServices } from "../application/user.service";
 import { UserQueryRepository } from "../repository/users.query.repository";
 import { Response } from "express";
@@ -9,6 +10,7 @@ import { errorsHandler } from "../../core/exceptions/errors-handler";
 import { UserQueryInput } from "./input/user-query.input";
 import { buildUserPagination } from "./output/user-list-paginated-output";
 
+@injectable()
 export class UsersController{
     constructor(
         private readonly userService: UserServices,

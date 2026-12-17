@@ -1,3 +1,4 @@
+import { injectable } from "inversify";
 import { RequestWithQuery, RequestWithParams, RequestWithBody, RequestWithParamsAndBody, RequestWithParamsAndQuery } from "../../core/types/request_types";
 import { Response } from "express";
 import { BlogQueryInput } from "./input/blog-query.input";
@@ -15,6 +16,7 @@ import { buildPostPagination } from "../../posts/routes/output/post-list-paginat
 import { PostInputDto } from "../../posts/dto/post.input.dto";
 import { PostViewModel } from "../../posts/dto/post.view.model";
 
+@injectable()
 export class BlogsController {
     constructor(
         private readonly blogsService: BlogsService,

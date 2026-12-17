@@ -1,3 +1,4 @@
+import { injectable } from 'inversify';
 import { Result } from "../../core/result/result.type";
 import { bcryptService } from "../adapters/bcrypt.service";
 import { ResultStatus } from "../../core/result/resultCode";
@@ -14,6 +15,7 @@ import { SessionRepository } from "../../sessions/repository/session.repository"
 import { AuthRepository } from "../repository/auth-repository";
 import { UserRepository } from "../../users/repository/user.repository";
 
+@injectable()
 export class AuthServices  {
   constructor(
     private readonly sessionRepository: SessionRepository, 

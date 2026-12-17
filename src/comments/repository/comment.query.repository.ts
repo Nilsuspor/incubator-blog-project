@@ -1,3 +1,4 @@
+import { injectable } from 'inversify';
 import { commentCollection } from "../../db/collections";
 import { CommentViewModel } from "../dto/comment.view.model";
 import { ObjectId, Filter } from "mongodb";
@@ -6,7 +7,7 @@ import { CommentQueryInput } from "../dto/input/comment-querry.input";
 import { Comment } from "../type/comment";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 
-
+@injectable()
 export class CommentsQueryRepository  {
     async findById(id: string):Promise<CommentViewModel>{
         const foundComment = await commentCollection.findOne({_id:new ObjectId(id)})

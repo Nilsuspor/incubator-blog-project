@@ -1,9 +1,11 @@
 
+import { injectable } from 'inversify';
 import { Post } from "../types/posts";
 import { ObjectId, WithId } from "mongodb";
 import { postCollection } from "../../db/collections";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 
+@injectable()
 export class PostRepository {
     async createPost(newPost: Post): Promise<string> {
         const insertResult = await postCollection.insertOne(newPost);
