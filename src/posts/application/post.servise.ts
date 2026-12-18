@@ -3,7 +3,6 @@ import { PostInputDto } from "../dto/post.input.dto"
 import { PostRepository } from "../repository/post.repository"
 import { mapPostInputDtoToPost } from "../utils/mappers/map-post-input-dto-to-post.util"
 import { NotFoundException } from "../../core/exceptions/not-found.exception"
-import { WithId } from "mongodb"
 import { Post } from "../types/posts"
 import { BlogsRepository } from "../../blogs/repository/blog.repository"
 
@@ -52,7 +51,7 @@ export class PostService {
         }
     }
 
-    async findById(id: string): Promise<WithId<Post>> {
+    async findById(id: string): Promise<Post> {
         const foundPost = await this.postRepository.findById(id)
         if (!foundPost) {
             throw new NotFoundException('Post not found')

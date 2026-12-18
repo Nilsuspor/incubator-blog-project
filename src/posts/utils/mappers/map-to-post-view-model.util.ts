@@ -1,8 +1,9 @@
-import { WithId } from "mongodb";
-import { Post } from "../../types/posts";
+import { Types } from "mongoose";
+
+import { Post } from "../../domain/post.entity";
 import { PostViewModel } from "../../dto/post.view.model";
 
-export function mapToPostViewModel(post:WithId<Post>):PostViewModel{
+export function mapToPostViewModel(post:Post& { _id: Types.ObjectId }):PostViewModel{
     return{
         id:post._id.toString(),
         title:post.title,

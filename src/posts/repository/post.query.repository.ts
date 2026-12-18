@@ -1,9 +1,8 @@
 import { injectable } from 'inversify';
-import { Post } from "../types/posts";
-import { ObjectId, Filter } from "mongodb";
-import { postCollection } from "../../db/collections";
+import { QueryFilter, Types } from 'mongoose';
+import { PostModel, Post } from '../domain/post.entity';
 import { PostQueryInput } from "../routes/input/post-query.input";
-import { mapToPostViewModel } from "../utils/mappers/map-to post-view-model.util";
+import { mapToPostViewModel } from "../utils/mappers/map-to-post-view-model.util";
 import { PostViewModel } from "../dto/post.view.model";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 
@@ -18,7 +17,7 @@ export class PostQueryRepository {
          sortBy,
          sortDirection,
       } = queryDto
-      const filter: Filter<Post> = {};
+      const filter: QueryFilter<Post> = {};
       if (blogId) {
          filter.blogId = blogId;
       }
@@ -27,11 +26,11 @@ export class PostQueryRepository {
 
 
       const [items, totalCount] = await Promise.all([
-         postCollection.find(filter)
+         PostModel.find(filter)
             .sort({ [sortBy]: sortDirection })
             .skip(skip).limit(pageSize)
-            .toArray(),
-         postCollection.countDocuments(filter)
+            .lean(),
+         PostModel.countDocuments(filter)
       ]);
 
       const mappedPosts = items.map(post => mapToPostViewModel(post))
@@ -40,7 +39,7 @@ export class PostQueryRepository {
    }
 
    async findById(id: string): Promise<PostViewModel | null> {
-      const foundPost = await postCollection.findOne({ _id: new ObjectId(id) })
+      const foundPost = await PostModel.findOne({ _id: id })
       if (!foundPost) {
          return null
       }
@@ -51,7 +50,7 @@ export class PostQueryRepository {
       const foundPost = await this.findById(id);
 
       if (!foundPost) {
-         throw new NotFoundException('Blog not found');
+         throw new NotFoundException('Post not found');
       }
 
       return foundPost;
