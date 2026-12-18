@@ -1,7 +1,5 @@
 import { injectable } from 'inversify';
-import { Blog } from "../types/blogs";
-import { blogCollection } from "../../db/collections";
-import { ObjectId, Filter } from "mongodb";
+import { BlogModel} from '../domain/blog.entity';
 import { BlogQueryInput } from "../routes/input/blog-query.input";
 import { mapToBlogViewModel } from "../utils/mappers/map-to-blog-view-model.util";
 import { BlogViewModel } from "../dto/blog.view.model";
@@ -23,17 +21,16 @@ export class BlogsQueryRepository {
          } = queryDto
     
          const skip = (pageNumber - 1) * pageSize;
-         const filter: Filter<Blog> = {};
-         if (searchNameTerm){
-          filter.name = {$regex: searchNameTerm, $options: 'i'}
-         }
+         const filter = searchNameTerm
+      ? { name: { $regex: searchNameTerm, $options: 'i' } }
+       : {};
     
          const [items, totalCount] = await Promise.all([
-            blogCollection.find(filter)
+            BlogModel.find(filter)
             .sort({[sortBy]: sortDirection})
             .skip(skip).limit(pageSize)
-            .toArray(), 
-            blogCollection.countDocuments(filter)
+            .lean(), 
+            BlogModel.countDocuments(filter)
         ] );
 
          const mappedItems = items.map(blog => mapToBlogViewModel(blog))
@@ -43,7 +40,7 @@ export class BlogsQueryRepository {
 
         async findById(id : string): Promise<BlogViewModel|null>{
 
-          const foundBlog = await blogCollection.findOne({_id:new ObjectId(id)})
+          const foundBlog = await BlogModel.findOne({_id:id}).lean()
           if (!foundBlog){
             return null
           }
