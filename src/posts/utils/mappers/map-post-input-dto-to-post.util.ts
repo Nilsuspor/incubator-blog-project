@@ -1,5 +1,5 @@
 import { PostInputDto } from "../../dto/post.input.dto";
-import { Post } from "../../types/posts";
+import { Post } from "../../domain/post.entity";
 
 export function mapPostInputDtoToPost(
     dto:PostInputDto, 

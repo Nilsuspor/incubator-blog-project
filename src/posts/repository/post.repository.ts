@@ -27,7 +27,6 @@ export class PostRepository {
 
     async deletePostsByBlogId(blogId: string) {
         await PostModel.deleteMany({ blogId })
-
         return
     }
 

@@ -1,5 +1,5 @@
 import { BlogInputDto } from "../../dto/blog.input.dto";
-import { Blog } from "../../types/blogs";
+import { Blog } from "../../domain/blog.entity";
 
 export function mapBlogInputDtoToBlog(
     dto:BlogInputDto,

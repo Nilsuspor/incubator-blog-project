@@ -3,7 +3,7 @@ import { PostInputDto } from "../dto/post.input.dto"
 import { PostRepository } from "../repository/post.repository"
 import { mapPostInputDtoToPost } from "../utils/mappers/map-post-input-dto-to-post.util"
 import { NotFoundException } from "../../core/exceptions/not-found.exception"
-import { Post } from "../types/posts"
+import { Post } from '../domain/post.entity';
 import { BlogsRepository } from "../../blogs/repository/blog.repository"
 
 @injectable()
