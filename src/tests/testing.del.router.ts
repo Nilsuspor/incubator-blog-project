@@ -1,7 +1,6 @@
 import { Router, Request, Response } from "express";
 import { HttpStatus } from "../core/types/http-statuses";
 import {
-  sessionsCollection,
   rateLimitCollection,
   passwordRecoveryCollection,
 } from "../db/collections";
@@ -9,6 +8,7 @@ import { BlogModel } from "../blogs/domain/blog.entity";
 import { PostModel } from "../posts/domain/post.entity"; 
 import { UserModel } from "../users/domain/user.entity";
 import { CommentModel } from "../comments/domain/coments.entity";
+import { SessionModel } from "../sessions/domain/sessions.entity";
 
 
 export const testDelRouter = Router({});
@@ -26,7 +26,7 @@ testDelRouter.delete("/", async (req: Request, res: Response) => {
     PostModel.deleteMany({}),
     UserModel.deleteMany({}),
     CommentModel.deleteMany({}),
-    sessionsCollection.deleteMany({}),
+    SessionModel.deleteMany({}),
     rateLimitCollection.deleteMany({}),
     passwordRecoveryCollection.deleteMany({}),
   ]);

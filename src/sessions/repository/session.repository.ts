@@ -1,17 +1,18 @@
 import { injectable } from 'inversify';
-import { sessionsCollection } from "../../db/collections";
-import { SessionDb } from "../types/session";
-import { WithId } from 'mongodb';
+import { SessionModel, SessionWithId } from '../domain/sessions.entity';
+
+import { SessionDb } from '../domain/sessions.entity';
+
 
 @injectable()
 export class SessionRepository  {
     async create(session: SessionDb): Promise<void> {
-    await sessionsCollection.insertOne(session);
+    await SessionModel.create(session);
   }
 
 
-  async findByDeviceId(deviceId: string): Promise<WithId<SessionDb> | null> {
-    return sessionsCollection.findOne({ deviceId });
+  async findByDeviceId(deviceId: string): Promise<SessionWithId | null> {
+    return SessionModel.findOne({ deviceId });
   }
 
   async updateSession(
@@ -19,7 +20,7 @@ export class SessionRepository  {
     lastActiveDate: string,
     expiresAt: Date
   ): Promise<boolean> {
-    const result = await sessionsCollection.updateOne(
+    const result = await SessionModel.updateOne(
       { deviceId },
       { $set: { lastActiveDate, expiresAt } }
     );
@@ -27,7 +28,7 @@ export class SessionRepository  {
   }
 
   async deleteByDeviceId(deviceId: string, userId: string): Promise<boolean> {
-    const result = await sessionsCollection.deleteOne({ deviceId, userId });
+    const result = await SessionModel.deleteOne({ deviceId, userId });
     return result.deletedCount === 1;
   }
 
@@ -35,7 +36,7 @@ async deleteOtherSessions(
     userId: string,
     deviceId: string
 ): Promise<void> {
-    await sessionsCollection.deleteMany({
+    await SessionModel.deleteMany({
         userId: userId,
         deviceId: { $ne: deviceId } 
     });

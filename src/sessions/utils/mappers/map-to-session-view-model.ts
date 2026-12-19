@@ -1,8 +1,8 @@
-import { WithId } from "mongodb";
-import { SessionDb } from "../../types/session";
+
+import { SessionWithId } from "../../domain/sessions.entity";
 import { SessionViewModel } from "../../dto/out/session.view.model";
 
-export function mapToSessionViewModel(session:WithId<SessionDb>):SessionViewModel{
+export function mapToSessionViewModel(session:SessionWithId):SessionViewModel{
     return{
         ip: session.ip,
         title:session.title,
