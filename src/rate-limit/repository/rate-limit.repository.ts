@@ -1,14 +1,14 @@
-import { RateLimitDb } from "../types/ate-limit-db";
-import { rateLimitCollection } from "../../db/collections";
+import { RateLimitDb } from "../domain/rate-limit.entity";
+import { RateLimitModel } from "../domain/rate-limit.entity";
 
 export const rateLimitRepository = {
     async create(doc:RateLimitDb):Promise<void>{
-        await rateLimitCollection.insertOne(doc)
+        await RateLimitModel.create(doc)
     },
 
 
       async countRequests(ip: string, url: string, fromDate: Date): Promise<number>{
-            const number = await rateLimitCollection.countDocuments({ ip, url, date: { $gte: fromDate } })
+            const number = await RateLimitModel.countDocuments({ ip, url, date: { $gte: fromDate } })
         return number
     }
 }
