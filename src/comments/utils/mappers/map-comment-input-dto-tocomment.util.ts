@@ -1,7 +1,6 @@
 
-import { Comment } from "../../type/comment";
 import { UserWithId } from "../../../users/domain/user.entity";
-
+import { Comment } from "../../domain/coments.entity";
 
 export function mapCommentInputDtoToComment(
     dto: string, user:UserWithId, postId: string):Comment{

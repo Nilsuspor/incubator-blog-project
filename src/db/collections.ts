@@ -1,7 +1,4 @@
 import { Collection, Db } from 'mongodb';
-
-
-import { Comment } from '../comments/type/comment';
 import { SessionDb } from '../sessions/types/session';
 import { RateLimitDb } from '../rate-limit/types/ate-limit-db';
 import { PasswordRecovery } from '../auth/types/refreshPasswordDB';
@@ -16,7 +13,7 @@ import { PasswordRecovery } from '../auth/types/refreshPasswordDB';
 // До этого момента она undefined, поэтому обращаться к ней можно только после runDB().
 
 
-export let commentCollection: Collection<Comment>;
+
 export let sessionsCollection: Collection<SessionDb>
 export let rateLimitCollection: Collection<RateLimitDb>
 export let passwordRecoveryCollection: Collection<PasswordRecovery>
@@ -25,7 +22,6 @@ export let passwordRecoveryCollection: Collection<PasswordRecovery>
 export function initCollections(db: Db): void {
 
 
-  commentCollection = db.collection<Comment>(COMMENT_COLLECTION_NAME)
   sessionsCollection = db.collection<SessionDb>(SESSIONS_COLLECTION_NAME)
   rateLimitCollection = db.collection<RateLimitDb>(RATE_LIMIT_COLLECTION_NAME)
   passwordRecoveryCollection = db.collection<PasswordRecovery>(PASSWOR_RECOVERY_COLLECTION_NAME)

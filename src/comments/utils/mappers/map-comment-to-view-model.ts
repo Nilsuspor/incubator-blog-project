@@ -1,8 +1,8 @@
-import { WithId } from "mongodb";
-import { Comment } from "../../type/comment";
+
+import { CommentWithId } from "../../domain/coments.entity";
 import { CommentViewModel } from "../../dto/comment.view.model";
 
-export function mapToCommentViewModel(comment:WithId<Comment>):CommentViewModel{
+export function mapToCommentViewModel(comment:CommentWithId):CommentViewModel{
     return {
             id: comment._id.toString(),
     content:comment.content,

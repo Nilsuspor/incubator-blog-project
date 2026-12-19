@@ -1,33 +1,32 @@
 import { injectable } from 'inversify';
-import { Comment } from "../type/comment";
-import { ObjectId, WithId } from "mongodb";
-import { commentCollection } from "../../db/collections";
+import { CommentModel } from '../domain/coments.entity';
+import { Comment } from '../domain/coments.entity';
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 
 @injectable()
 export class CommentsRepository  {
     async createComment(newComment: Comment):Promise<string>{
-        const insertResult = await commentCollection.insertOne(newComment)
-        return insertResult.insertedId.toString()
+        const createdComment = await CommentModel.create(newComment)
+        return createdComment._id.toString();
     }
 
     async deleteOne(id:string):Promise<boolean>{
-        const deleteResult = await commentCollection.deleteOne({
-            _id: new ObjectId(id),
+        const deleteResult = await CommentModel.deleteOne({
+            _id:id,
         }) 
         return deleteResult.deletedCount > 0;
     }
 
     async updateOne(id:string, content:string):Promise<boolean>{
-        const updateResult = await commentCollection.updateOne(
-            {_id:new ObjectId(id)},
+        const updateResult = await CommentModel.updateOne(
+            {_id:id},
             { $set: { content: content } }
         )
         return updateResult.matchedCount>0
     }
 
-     async findByIdOrFail(id: string):Promise<WithId<Comment>>{
-            const foundComment = await commentCollection.findOne({_id:new ObjectId(id)})
+     async findByIdOrFail(id: string):Promise<Comment>{
+            const foundComment = await CommentModel.findOne({_id:id})
             if (!foundComment){
                 throw new NotFoundException('Comment not found');
             }
