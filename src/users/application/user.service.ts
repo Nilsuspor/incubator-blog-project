@@ -1,12 +1,12 @@
 import { injectable } from 'inversify';
 import { UserInputDto } from "../dto/user.input.dto";
 import { UserRepository } from "../repository/user.repository";
-import { User } from "../types/user";
+import { User } from '../domain/user.entity';
 import { bcryptService } from "../../auth/adapters/bcrypt.service";
 import { BadRequestException } from "../../core/exceptions/bad-request.exception";
-import { WithId } from "mongodb";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
 import { createUserEntity } from "../types/user.factory";
+import { UserWithId } from '../domain/user.entity';
 
 @injectable()
 export class UserServices {
@@ -45,7 +45,7 @@ export class UserServices {
     }
 
 
-    async findByid(id:string):Promise<WithId<User>|null>{
+    async findByid(id:string):Promise<UserWithId|null>{
       const foundUser = await this.userRepository.findById(id)
       if (!foundUser){
             throw new NotFoundException('User not found')
@@ -54,13 +54,13 @@ export class UserServices {
     }
 
 
-    async findByEmail(email:string):Promise<WithId<User>|null>{
+    async findByEmail(email:string):Promise<User|null>{
       const foundUser = await this.userRepository.findByLoginOrEmail(email, email)
       return foundUser  
     }
 
 
-      async findByLoginOrEmail(login:string,email:string):Promise<WithId<User>|null>{
+      async findByLoginOrEmail(login:string,email:string):Promise<User|null>{
       const foundUser = await this.userRepository.findByLoginOrEmail(login, email)
       return foundUser  
     }

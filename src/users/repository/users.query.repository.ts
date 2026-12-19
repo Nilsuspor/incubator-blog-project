@@ -1,8 +1,7 @@
 import { injectable } from 'inversify';
-import { ObjectId, Filter } from "mongodb";
+import { QueryFilter, isValidObjectId } from 'mongoose';
+import { UserModel,User } from '../domain/user.entity';
 import { UserQueryInput } from "../router/input/user-query.input";
-import { User } from "../types/user";
-import { userCollection } from "../../db/collections";
 import { mapToUserViewModel } from "../utils/mappers/map-to-user-view-model-unit";
 import { UserViewModel } from "../dto/user.view.model";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
@@ -22,7 +21,7 @@ export class UserQueryRepository {
       searchEmailTerm
         } = queryDto
        const skip = (pageNumber - 1) * pageSize;
-        const filter: Filter<User> = {};
+        const filter: QueryFilter<User> = {};
         const orConditions = []; 
 
 
@@ -38,11 +37,11 @@ export class UserQueryRepository {
         filter.$or = orConditions;
 }
      const [items, totalCount] = await Promise.all([
-                 userCollection.find(filter)
+                 UserModel.find(filter)
                  .sort({[sortBy]: sortDirection})
                  .skip(skip).limit(pageSize)
-                 .toArray(), 
-                 userCollection.countDocuments(filter)
+                 .lean(), 
+                 UserModel.countDocuments(filter)
              ] );
      const mappedUsers = items.map(user =>mapToUserViewModel(user))
     return {mappedUsers, totalCount}
@@ -50,10 +49,10 @@ export class UserQueryRepository {
 
 
     async findById(id:string):Promise<UserViewModel|null>{
-        if (!ObjectId.isValid(id)) {
+        if (!isValidObjectId(id)) {
             return null; 
         }
-        const foundUser = await userCollection.findOne({ _id: new ObjectId(id) })
+        const foundUser = await UserModel.findOne({ _id:id })
         if (!foundUser){
             return null
         }

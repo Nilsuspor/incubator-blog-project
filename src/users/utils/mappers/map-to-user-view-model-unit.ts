@@ -1,8 +1,7 @@
-import { WithId } from "mongodb";
-import { User } from "../../types/user";
+import { UserWithId } from "../../domain/user.entity";
 import { UserViewModel } from "../../dto/user.view.model";
 
-export function mapToUserViewModel(user:WithId<User>):UserViewModel{
+export function mapToUserViewModel(user:UserWithId):UserViewModel{
     return {
         id: user._id.toString(),
         login: user.login,

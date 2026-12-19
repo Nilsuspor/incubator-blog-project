@@ -7,7 +7,7 @@ import { clearDb } from '../utils/clear-db';
 import { generateBasicAuthToken } from '../utils/generate-admin-auth-token';
 import { HttpStatus } from '../../core/types/http-statuses';
 import { nodemailerService } from '../../auth/adapters/nodemailer.service';
-import { userCollection } from '../../db/collections';
+import { UserModel } from '../../users/domain/user.entity';
 
 jest.mock('../../auth/adapters/nodemailer.service', () => {
   return {
@@ -121,7 +121,7 @@ describe('Registration Flow', () => {
     expect(nodemailerService.sendEmail).toHaveBeenCalledTimes(1);
      
 
-    const savedUser = await userCollection.findOne({ email: regDto.email });
+    const savedUser = await UserModel.findOne({ email: regDto.email });
      expect(savedUser).toBeDefined();
 
     expect(savedUser!.emailConfirmation.isConfirmed).toBe(false);
@@ -130,7 +130,7 @@ describe('Registration Flow', () => {
   });
 
   it('✅ should resend confirmation email with NEW code', async () => {
-    const userBeforeResend = await userCollection.findOne({ email: regDto.email });
+    const userBeforeResend = await UserModel.findOne({ email: regDto.email });
     const oldCode = userBeforeResend!.emailConfirmation.confirmationCode;
 
     await request(app)
@@ -143,13 +143,13 @@ describe('Registration Flow', () => {
     expect(nodemailerService.sendEmail).toHaveBeenCalledTimes(1);
 
 
-    const userAfterResend = await userCollection.findOne({ email: regDto.email });
+    const userAfterResend = await UserModel.findOne({ email: regDto.email });
     expect(userAfterResend!.emailConfirmation.confirmationCode).not.toBe(oldCode);
   });
 
   it('✅ should confirm user registration', async () => {
     
-    const userToConfirm = await userCollection.findOne({ email: regDto.email });
+    const userToConfirm = await UserModel.findOne({ email: regDto.email });
     const currentCode = userToConfirm!.emailConfirmation.confirmationCode;
 
     await request(app)
@@ -157,7 +157,7 @@ describe('Registration Flow', () => {
     .send({ code: currentCode })
     .expect(HttpStatus.NoContent)
 
-    const confirmedUser = await userCollection.findOne({ email: regDto.email });
+    const confirmedUser = await UserModel.findOne({ email: regDto.email });
     expect(confirmedUser!.emailConfirmation.isConfirmed).toBe(true);
   });
 

@@ -1,5 +1,5 @@
 import { injectable } from 'inversify';
-import { QueryFilter, Types } from 'mongoose';
+import { QueryFilter } from 'mongoose';
 import { PostModel, Post } from '../domain/post.entity';
 import { PostQueryInput } from "../routes/input/post-query.input";
 import { mapToPostViewModel } from "../utils/mappers/map-to-post-view-model.util";

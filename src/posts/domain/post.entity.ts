@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { HydratedDocument } from "mongoose";
 
 export type Post = {
     title: string;
@@ -6,8 +6,11 @@ export type Post = {
     content: string;
     blogId: string;
     blogName: string;
-    createdAt: string;
+    createdAt: string;    
 }
+
+export type PostDocument = HydratedDocument<Post>
+
 
 const postSchema = new mongoose.Schema<Post>({
      title: {type:String, required: true},

@@ -3,8 +3,6 @@ import { Result } from "../../core/result/result.type";
 import { bcryptService } from "../adapters/bcrypt.service";
 import { ResultStatus } from "../../core/result/resultCode";
 import { jwtService } from "../adapters/jwt.service";
-import { User } from "../../users/types/user";
-import { WithId } from "mongodb";
 import { randomUUID } from "node:crypto";
 import { add } from "date-fns";
 import { nodemailerService } from "../adapters/nodemailer.service";
@@ -14,6 +12,7 @@ import { createUserEntity } from "../../users/types/user.factory";
 import { SessionRepository } from "../../sessions/repository/session.repository";
 import { AuthRepository } from "../repository/auth-repository";
 import { UserRepository } from "../../users/repository/user.repository";
+import { UserWithId } from '../../users/domain/user.entity';
 
 @injectable()
 export class AuthServices  {
@@ -99,7 +98,7 @@ async refreshUserTokens(
     extensions: [],
   };
 }
-    async checkUserCredentials(loginOrEmail:string, password:string):Promise<Result<WithId<User> | null>>{
+    async checkUserCredentials(loginOrEmail:string, password:string):Promise<Result<UserWithId| null> >{
        const user = await this.userRepository.findByLoginOrEmail(loginOrEmail, loginOrEmail)
         if (!user) 
             return {

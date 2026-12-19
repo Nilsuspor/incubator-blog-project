@@ -1,10 +1,10 @@
 
 import { Comment } from "../../type/comment";
-import { WithId } from "mongodb";
-import { User } from "../../../users/types/user";
+import { UserWithId } from "../../../users/domain/user.entity";
+
 
 export function mapCommentInputDtoToComment(
-    dto: string, user:WithId<User>, postId: string):Comment{
+    dto: string, user:UserWithId, postId: string):Comment{
         return {
             content: dto,
         commentatorInfo: {

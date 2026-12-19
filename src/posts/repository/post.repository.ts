@@ -31,7 +31,7 @@ export class PostRepository {
     }
 
     async findById(id: string): Promise<Post | null> {
-        const foundPost = await PostModel.findOne({ _id: id })
+        const foundPost = await PostModel.findOne({ _id: id }).lean()
         if (!foundPost) {
             return null
         }

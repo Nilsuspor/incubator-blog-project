@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { add } from 'date-fns';
-import { User } from './user';
+import { User } from '../domain/user.entity';
 
 export const createUserEntity = (params: {
   login: string;
