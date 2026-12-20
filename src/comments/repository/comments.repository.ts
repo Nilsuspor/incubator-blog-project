@@ -5,7 +5,7 @@ import { NotFoundException } from "../../core/exceptions/not-found.exception";
 
 @injectable()
 export class CommentsRepository  {
-    async createComment(newComment: Comment):Promise<string>{
+    async createComment(newComment: Omit<Comment, 'likesInfo'>):Promise<string>{
         const createdComment = await CommentModel.create(newComment)
         return createdComment._id.toString();
     }
