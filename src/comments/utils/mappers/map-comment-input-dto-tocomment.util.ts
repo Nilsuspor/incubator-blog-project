@@ -3,7 +3,7 @@ import { UserWithId } from "../../../users/domain/user.entity";
 import { Comment } from "../../domain/coments.entity";
 
 export function mapCommentInputDtoToComment(
-    dto: string, user:UserWithId, postId: string):Omit<Comment, 'likesInfo'>{
+    dto: string, user:UserWithId, postId: string):Comment{
         return {
             content: dto,
         commentatorInfo: {
@@ -11,6 +11,10 @@ export function mapCommentInputDtoToComment(
         'userLogin':user.login
     },
     postId: postId,
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
+    likesInfo: {
+  'likesCount': 0,
+  'dislikesCount': 0,
+}
         }
     }

@@ -1,3 +1,5 @@
+import { LikeStatus } from "../../likes/domain/likes.entity"
+
 export type CommentViewModel = {
     'id': string,
     'content':string,
@@ -9,6 +11,8 @@ export type CommentViewModel = {
     likesInfo?:{
         likesCount : number,
         dislikesCount : number,
+        myStatus:LikeStatus.None
     }
+    
 
 }

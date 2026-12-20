@@ -22,7 +22,10 @@ import { AuthRepository } from "./auth/repository/auth-repository";
 import { SessionRepository } from "./sessions/repository/session.repository";
 import { SessionServices } from "./sessions/application/sessions.service";
 import { SessionQueryRepository } from "./sessions/repository/session.query.repository";
+import { LikesInfoRepository } from './likes/repository/likes.repository';
+import { LikesService } from './likes/application/like.service';
 import { SessionsController } from "./sessions/routes/sessions.controller";
+
 
   export const container = new Container();
 
@@ -33,6 +36,7 @@ import { SessionsController } from "./sessions/routes/sessions.controller";
   container.bind(SessionRepository).to(SessionRepository);
   container.bind(BlogsQueryRepository).to(BlogsQueryRepository);
   container.bind(AuthRepository).to(AuthRepository);
+  container.bind(LikesInfoRepository).to(LikesInfoRepository)
   container.bind(PostQueryRepository).to(PostQueryRepository);
   container.bind(CommentsQueryRepository).to(CommentsQueryRepository);
   container.bind(UserQueryRepository).to(UserQueryRepository);
@@ -43,6 +47,7 @@ import { SessionsController } from "./sessions/routes/sessions.controller";
   container.bind(CommentsServices).to(CommentsServices);
   container.bind(AuthServices).to(AuthServices);
   container.bind(SessionServices).to(SessionServices);
+    container.bind(LikesService).to(LikesService);
   container.bind(BlogsController).to(BlogsController);
   container.bind(PostController).to(PostController);
   container.bind(CommentsController).to(CommentsController);
