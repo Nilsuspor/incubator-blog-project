@@ -28,3 +28,8 @@ export const commentRourter = Router({})
         inputValidationResultMiddleware,
         commentsController.deleteCommentHandler
     )
+
+    commentRourter.put(COMMENTS_ROUTES.LIKE_FOR_COMMENT,
+        accessTokenGuard,
+        commentsController.setLikeHandler
+    )

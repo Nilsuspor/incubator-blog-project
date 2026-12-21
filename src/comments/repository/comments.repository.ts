@@ -32,4 +32,12 @@ export class CommentsRepository  {
             }
             return foundComment
         }
+    
+    async updateLikes(commentId:string, newLikeData:number, newDisliledata:number):Promise<boolean>{
+        await CommentModel.updateOne(
+  { _id: commentId },
+  { $inc: { 'likesInfo.likesCount': newLikeData, 'likesInfo.dislikesCount': newDisliledata } }
+);
+        return true
+    }    
 }

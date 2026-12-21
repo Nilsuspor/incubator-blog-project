@@ -9,12 +9,15 @@ import { CommentInputDto } from "../dto/comment.input.dto";
 import { HttpStatus } from "../../core/types/http-statuses";
 import { errorsHandler } from "../../core/exceptions/errors-handler";
 import { IdType } from "../../core/types/id";
+import { LikesService } from '../../likes/application/like.service';
+import { LikeStatus } from '../../likes/domain/likes.entity';
 
 @injectable()
 export class CommentsController {
     constructor(
         private readonly commentsQueryRepository: CommentsQueryRepository,
-        private readonly commentsService: CommentsServices
+        private readonly commentsService: CommentsServices,
+        private readonly likesService : LikesService
     ){ }
 
     getCommentHandler = async(
@@ -50,10 +53,7 @@ export class CommentsController {
         req: RequestWithParamsAndUserId<{id:string}, IdType>, 
         res: Response,
     )=>{
-        console.log("=== DELETE HANDLER ===");
-        console.log("req.headers.authorization:", req.headers.authorization);
-        console.log("req.user:", req.user);
-        console.log("======================");
+       
         try {
             if (!req.user) {
                 res.sendStatus(HttpStatus.Unauthorized);
@@ -66,6 +66,29 @@ export class CommentsController {
         } catch (e:unknown){
             errorsHandler(e,res)
         }
+    }
+
+    setLikeHandler = async(
+        req: RequsetWithParamsAndBodyAndUserId<{id :string},{likeStatus:LikeStatus}, IdType>, res:Response
+    )=>{
+        try{
+        const commentId = req.params.id 
+        const myStatus = req.body.likeStatus
+        if (!req.user) {
+                res.sendStatus(HttpStatus.Unauthorized);
+                return;
+        }        
+        const userId = req.user.id
+        const likeDto = {commentId:commentId,
+                    userId:userId,
+                    myStatus:myStatus
+        }
+
+        await this.likesService.setLike(likeDto)
+        res.sendStatus(HttpStatus.NoContent)
+    }catch (e: unknown) {
+               errorsHandler(e, res);
+           }
     }
 
 }
