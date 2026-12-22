@@ -20,7 +20,6 @@ export class LikesService {
             status: ResultStatus.Success,
             data: null,
         };
-
         if (!foundLike) {
             if (myStatus === LikeStatus.None) {
                 return successResult;
@@ -33,7 +32,6 @@ export class LikesService {
             }
             return successResult;
         }
-
 
         const oldStatus = foundLike.myStatus;
         if (oldStatus === myStatus) {
