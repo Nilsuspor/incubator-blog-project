@@ -5,6 +5,7 @@ import { inputValidationResultMiddleware } from "../../core/middlewares/validati
 import { accessTokenGuard } from "../../auth/middlewares/access.token.guard";
 import { commentInputDtoValidation } from "../validation/comment,input-dto.validation-middlewares";
 import { commentsController } from "../../composition-root";
+import { likeStatusValidation } from "../validation/like.status.validation";
 
 export const commentRourter = Router({})
 
@@ -31,5 +32,8 @@ export const commentRourter = Router({})
 
     commentRourter.put(COMMENTS_ROUTES.LIKE_FOR_COMMENT,
         accessTokenGuard,
+        idValidation,
+        likeStatusValidation,
+        inputValidationResultMiddleware,
         commentsController.setLikeHandler
     )

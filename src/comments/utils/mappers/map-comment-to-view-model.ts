@@ -13,8 +13,8 @@ export function mapToCommentViewModel(comment:CommentWithId):CommentViewModel{
     },
     createdAt:comment.createdAt,
     likesInfo:{
-        likesCount:0,
-        dislikesCount:0,
+        likesCount:comment.likesInfo.likesCount,
+        dislikesCount:comment.likesInfo.dislikesCount,
         myStatus: LikeStatus.None
     }
     
