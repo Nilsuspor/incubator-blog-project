@@ -1,9 +1,8 @@
 import { injectable } from 'inversify';
-
 import { CommentsServices } from "../application/comment.servise";
 import { Response } from 'express';
 import { CommentsQueryRepository } from "../repository/comment.query.repository";
-import { RequestWithParams,RequsetWithParamsAndBodyAndUserId,RequestWithParamsAndUserId } from "../../core/types/request_types";
+import { RequsetWithParamsAndBodyAndUserId,RequestWithParamsAndUserId } from "../../core/types/request_types";
 import { CommentViewModel } from "../dto/comment.view.model";
 import { CommentInputDto } from "../dto/comment.input.dto";
 import { HttpStatus } from "../../core/types/http-statuses";
@@ -21,14 +20,20 @@ export class CommentsController {
     ){ }
 
     getCommentHandler = async(
-        req: RequestWithParams<{id:string}>,
+        req: RequestWithParamsAndUserId<{id:string}, IdType>,
         res: Response<CommentViewModel>
     )=>{
-        try{
-            const foundComment = await this.commentsQueryRepository.findById(req.params.id)
-            res.status(HttpStatus.Ok).send(foundComment)
-        }catch (e: unknown) {
-            errorsHandler(e, res);
+        try{const commentId = req.params.id;
+    const userId = req.user?.id;
+
+    const foundComment = await this.commentsQueryRepository.findById(
+      commentId,
+      userId
+    );
+
+    res.status(HttpStatus.Ok).send(foundComment);
+  } catch (e: unknown) {
+    errorsHandler(e, res);
           }
     }
 

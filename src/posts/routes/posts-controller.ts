@@ -1,7 +1,7 @@
 import { injectable } from "inversify";
 import { PostService } from "../application/post.servise";
 import { PostQueryRepository } from "../repository/post.query.repository";
-import { RequestWithQuery, RequestWithParams, RequestWithBody, RequestWithParamsAndBody, RequestWithParamsAndQuery,RequsetWithParamsAndBodyAndUserId } from "../../core/types/request_types";
+import { RequestWithQuery, RequestWithParams, RequestWithBody, RequestWithParamsAndBody, RequestWithParamsAndQuery,RequsetWithParamsAndBodyAndUserId, RequestWithParamsAndQueryAndUserId } from "../../core/types/request_types";
 import { Response } from "express"
 import { PostViewModel } from "../dto/post.view.model";
 import { HttpStatus } from "../../core/types/http-statuses";
@@ -90,43 +90,33 @@ export class PostController {
   }
 }
 
-getCommentsByPostIdHandler = async(req: RequestWithParamsAndQuery<{id:string}, CommentQueryInput>, res: Response)=>{
-    try{
-        const postId = req.params.id;
-        await this.postQueryRepository.findByIdOrFail(postId)
-        const queryInput = req.query;      
-        const { mappedComments, totalCount } = await this.commentQueryRepository.findMany(queryInput, postId);      
-        
-         const response = buildCommentPagination(
-                    mappedComments,
-                    totalCount,
-                    queryInput.pageNumber,
-                    queryInput.pageSize
-                )
-       res.status(HttpStatus.Ok).send(response)
-         }catch (e: unknown) {
-                 errorsHandler(e, res);
-       }
-}
-getCommentsByPostId = async(req: RequestWithParamsAndQuery<{postId:string}, CommentQueryInput>,res: Response)=>{
-    try {
-        const postId = req.params.postId
-        await this.postQueryRepository.findByIdOrFail(postId)
-        const queryInput = req.query
-        const {mappedComments, totalCount} = await this.commentQueryRepository.findMany(queryInput,postId)
+getCommentsByPostIdHandler = async (
+  req: RequestWithParamsAndQueryAndUserId<{ id: string }, CommentQueryInput,IdType>,
+  res: Response
+) => {
+  try {
+    
+    const postId = req.params.id;
+    const userId = req.user?.id;
 
-        const response = buildCommentPagination(
-                    mappedComments,
-                    totalCount,
-                    queryInput.pageNumber,
-                    queryInput.pageSize
-                )
-                 res.status(HttpStatus.Ok).send(response)
-    }catch (e: unknown) {
-                errorsHandler(e, res);
-      }
+    await this.postQueryRepository.findByIdOrFail(postId);
+    const queryInput = req.query;
+    
+    const { mappedComments, totalCount } =
+      await this.commentQueryRepository.findMany(queryInput, postId, userId);
 
-}
+    const response = buildCommentPagination(
+      mappedComments,
+      totalCount,
+      queryInput.pageNumber,
+      queryInput.pageSize
+    );
+
+    res.status(HttpStatus.Ok).send(response);
+  } catch (e: unknown) {
+    errorsHandler(e, res);
+  }
+};
 
 createCommentForPostHandler= async(req:RequsetWithParamsAndBodyAndUserId<{ id: string }, CommentInputDto, IdType>,
     res: Response<CommentViewModel>

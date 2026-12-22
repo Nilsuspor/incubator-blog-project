@@ -3,7 +3,8 @@ import { CommentWithId } from "../../domain/coments.entity";
 import { CommentViewModel } from "../../dto/comment.view.model";
 import { LikeStatus } from "../../../likes/domain/likes.entity";
 
-export function mapToCommentViewModel(comment:CommentWithId):CommentViewModel{
+
+export function mapToCommentViewModel(comment:CommentWithId, myStatus: LikeStatus):CommentViewModel{
     return {
             id: comment._id.toString(),
     content:comment.content,
@@ -15,7 +16,7 @@ export function mapToCommentViewModel(comment:CommentWithId):CommentViewModel{
     likesInfo:{
         likesCount:comment.likesInfo.likesCount,
         dislikesCount:comment.likesInfo.dislikesCount,
-        myStatus: LikeStatus.None
+        myStatus: myStatus
     }
     
     }

@@ -6,10 +6,12 @@ import { accessTokenGuard } from "../../auth/middlewares/access.token.guard";
 import { commentInputDtoValidation } from "../validation/comment,input-dto.validation-middlewares";
 import { commentsController } from "../../composition-root";
 import { likeStatusValidation } from "../validation/like.status.validation";
+import { optionalAccessTokenGuard } from "../middlewares/optionalAccessTokenGuard";
 
 export const commentRourter = Router({})
 
     commentRourter.get(COMMENTS_ROUTES.BY_ID,
+        optionalAccessTokenGuard,
         idValidation,
         inputValidationResultMiddleware,
         commentsController.getCommentHandler

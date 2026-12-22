@@ -147,7 +147,12 @@ it('✅ should create comment for post; POST /posts/:id/comments', async () => {
         userId: userRes.body.id,
         userLogin: userRes.body.login
       },
-      createdAt: expect.any(String) // Ожидаем любую строку даты
+      createdAt: expect.any(String),
+  likesInfo: {
+    likesCount: 0,
+    dislikesCount: 0,
+    myStatus: 'None',
+  },
     });
   });
 

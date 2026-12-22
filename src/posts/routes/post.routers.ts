@@ -12,6 +12,7 @@ import { accessTokenGuard } from "../../auth/middlewares/access.token.guard";
 import { CommentSortFields } from "../../comments/routs/input/comment-sort-fields";
 import { commentInputDtoValidation } from "../../comments/validation/comment,input-dto.validation-middlewares";
 import { postController } from "../../composition-root";
+import { optionalAccessTokenGuard } from "../../comments/middlewares/optionalAccessTokenGuard";
 
 export const postsRouter = Router({})
 
@@ -27,14 +28,6 @@ export const postsRouter = Router({})
         idValidation,
         inputValidationResultMiddleware,
         postController.getPostHandler);
-
-    postsRouter.get(POSTS_ROUTES.POST_COMMENTS,
-        idValidation,
-        paginationAndSortingValidation(CommentSortFields),
-        inputValidationResultMiddleware,
-        sanitizeQueryParams,
-        use(postController.getCommentsByPostIdHandler)
-    )    
 
     postsRouter.post(POSTS_ROUTES.ROOT,
         superAdminGuardMiddleware,
@@ -64,6 +57,7 @@ export const postsRouter = Router({})
     )    
 
     postsRouter.get(POSTS_ROUTES.POST_COMMENTS,
+        optionalAccessTokenGuard,
         paginationAndSortingValidation(CommentSortFields),
         inputValidationResultMiddleware,
         sanitizeQueryParams,

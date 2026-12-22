@@ -11,7 +11,7 @@ export type CommentViewModel = {
     likesInfo?:{
         likesCount : number,
         dislikesCount : number,
-        myStatus:LikeStatus.None
+        myStatus:LikeStatus
     }
     
 
