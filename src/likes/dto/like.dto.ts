@@ -1,7 +1,7 @@
 import { LikeStatus } from "../domain/likes.entity";
 
 export type LikeDto = {
-    commentId:string;
+    parentId:string;
     userId:string
     myStatus:LikeStatus
 }

@@ -62,7 +62,7 @@ const likes = await LikeModel.find({
 
 const mappedComments = items.map((comment) => {
   const foundLike = likes.find(
-    (like) => like.commentId.toString() === comment._id.toString()
+    (like) => like.parentId.toString() === comment._id.toString()
   );
 
   const myStatus = foundLike ? foundLike.myStatus : LikeStatus.None;

@@ -8,54 +8,68 @@ import { ResultStatus } from '../../core/result/resultCode';
 
 @injectable()
 export class LikesService {
-    constructor(private readonly likeRepository: LikesInfoRepository,
+    constructor(
+        private readonly likeRepository: LikesInfoRepository,
         private readonly commentsRepository: CommentsRepository
-    ) { }
+    ) {}
 
     async setLike(dto: LikeDto) {
-        const { userId, commentId, myStatus } = dto
-        await this.commentsRepository.findByIdOrFail(commentId)
-        const foundLike = await this.likeRepository.findByUserAndComment(userId, commentId)
-        const successResult = {
+        const { userId, parentId: commentId, myStatus } = dto;
+        await this.commentsRepository.findByIdOrFail(commentId);
+
+        const foundLike = await this.likeRepository.findByUserAndComment(userId, commentId);
+
+        if (!foundLike) {
+            await this.createLike(dto);
+        } else if (foundLike.myStatus !== myStatus) {
+            await this.updateLike(
+                commentId,
+                foundLike._id.toString(),
+                foundLike.myStatus,
+                myStatus
+            );
+        }
+
+        return {
             status: ResultStatus.Success,
             data: null,
         };
-        if (!foundLike) {
-            if (myStatus === LikeStatus.None) {
-                return successResult;
-            }
-            await this.likeRepository.createLike(dto);
-            if (myStatus === LikeStatus.Like) {
-                await this.commentsRepository.updateLikes(commentId, 1, 0);
-            } else if (myStatus === LikeStatus.Dislike) {
-                await this.commentsRepository.updateLikes(commentId, 0, 1);
-            }
-            return successResult;
-        }
-
-        const oldStatus = foundLike.myStatus;
-        if (oldStatus === myStatus) {
-            return
-        }
-        await this.likeRepository.updateStatus(foundLike._id.toString(), myStatus);
-        if (oldStatus === LikeStatus.Like && myStatus === LikeStatus.Dislike) {
-            await this.commentsRepository.updateLikes(commentId, -1, 1);
-        } else if (oldStatus === LikeStatus.Dislike && myStatus === LikeStatus.Like) {
-            await this.commentsRepository.updateLikes(commentId, 1, -1);
-        } else if (oldStatus === LikeStatus.Like && myStatus === LikeStatus.None) {
-            await this.commentsRepository.updateLikes(commentId, -1, 0);
-        } else if (oldStatus === LikeStatus.Dislike && myStatus === LikeStatus.None) {
-            await this.commentsRepository.updateLikes(commentId, 0, -1);
-        } else if (oldStatus === LikeStatus.None && myStatus === LikeStatus.Like) {
-            await this.commentsRepository.updateLikes(commentId, 1, 0);
-        } else if (oldStatus === LikeStatus.None && myStatus === LikeStatus.Dislike) {
-            await this.commentsRepository.updateLikes(commentId, 0, 1);
-        }
-        return successResult;
-
     }
 
+    private async createLike(dto: LikeDto) {
+        if (dto.myStatus === LikeStatus.None) return;
 
-    
+        await this.likeRepository.createLike(dto);
+
+        const { likesDelta, dislikesDelta } = this.calculateDeltas(
+            LikeStatus.None,
+            dto.myStatus
+        );
+        await this.commentsRepository.updateLikes(dto.parentId, likesDelta, dislikesDelta);
+    }
+
+    private async updateLike(
+        commentId: string,
+        likeId: string,
+        oldStatus: LikeStatus,
+        newStatus: LikeStatus
+    ) {
+        await this.likeRepository.updateStatus(likeId, newStatus);
+
+        const { likesDelta, dislikesDelta } = this.calculateDeltas(oldStatus, newStatus);
+        await this.commentsRepository.updateLikes(commentId, likesDelta, dislikesDelta);
+    }
+
+    private calculateDeltas(oldStatus: LikeStatus, newStatus: LikeStatus) {
+        let likesDelta = 0;
+        let dislikesDelta = 0;
+
+        if (oldStatus === LikeStatus.Like) likesDelta -= 1;
+        if (oldStatus === LikeStatus.Dislike) dislikesDelta -= 1;
+
+        if (newStatus === LikeStatus.Like) likesDelta += 1;
+        if (newStatus === LikeStatus.Dislike) dislikesDelta += 1;
+
+        return { likesDelta, dislikesDelta };
+    }
 }
-

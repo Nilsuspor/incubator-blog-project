@@ -6,24 +6,34 @@ export enum LikeStatus {
   Dislike = 'Dislike',
 }
 
-export type Likes = {
-  myStatus: LikeStatus;
+export type Like = {
+  parentId: string;
   userId: string;
-  commentId: string;
+  login?: string;
+  myStatus: LikeStatus;
+  addedAt: string;
 };
 
-const LikeSchema = new mongoose.Schema<Likes>({
-  myStatus: {
-    type: String,
-    enum: Object.values(LikeStatus), 
-    required: true,
-    default: LikeStatus.None,
+const LikeSchema = new mongoose.Schema<Like>(
+  {
+    myStatus: {
+      type: String,
+      enum: Object.values(LikeStatus),
+      required: true,
+      default: LikeStatus.None,
+    },
+    login: { type: String },
+    addedAt: {
+      type: String,
+      required: true,
+      default: () => new Date().toISOString(),
+    },
+    userId: { type: String, required: true },
+    parentId: { type: String, required: true },
   },
-  userId: { type: String, required: true },
-  commentId: { type: String, required: true },
-  
-},
-{ versionKey: false }
+  { versionKey: false }
 );
 
-export const LikeModel = mongoose.model<Likes>('Like', LikeSchema);
+LikeSchema.index({ parentId: 1, userId: 1 }, { unique: true });
+
+export const LikeModel = mongoose.model<Like>('Like', LikeSchema);

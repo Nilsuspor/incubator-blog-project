@@ -23,11 +23,11 @@ export class CommentsController {
         req: RequestWithParamsAndUserId<{id:string}, IdType>,
         res: Response<CommentViewModel>
     )=>{
-        try{const commentId = req.params.id;
+        try{const parentId = req.params.id;
     const userId = req.user?.id;
 
     const foundComment = await this.commentsQueryRepository.findById(
-      commentId,
+      parentId,
       userId
     );
 
@@ -39,14 +39,14 @@ export class CommentsController {
 
     updateCommentHandler=async(req:RequsetWithParamsAndBodyAndUserId<{id:string}, CommentInputDto, IdType>, res: Response) =>{
        try{
-        const commentId = req.params.id
+        const parentId = req.params.id
         const content = req.body.content
         if (!req.user) {
                 res.sendStatus(HttpStatus.Unauthorized);
                 return;
         }        
         const userId = req.user.id
-        await this.commentsService.updateOne(commentId, content, userId)
+        await this.commentsService.updateOne(parentId, content, userId)
          res.sendStatus(HttpStatus.NoContent);
        }catch (e: unknown) {
                errorsHandler(e, res);
@@ -77,14 +77,14 @@ export class CommentsController {
         req: RequsetWithParamsAndBodyAndUserId<{id :string},{likeStatus:LikeStatus}, IdType>, res:Response
     )=>{
         try{
-        const commentId = req.params.id 
+        const parentId = req.params.id 
         const myStatus = req.body.likeStatus
         if (!req.user) {
                 res.sendStatus(HttpStatus.Unauthorized);
                 return;
         }        
         const userId = req.user.id
-        const likeDto = {commentId:commentId,
+        const likeDto = {parentId:parentId,
                     userId:userId,
                     myStatus:myStatus
         }
