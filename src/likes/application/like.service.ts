@@ -17,7 +17,7 @@ export class LikesService {
         const { userId, parentId: commentId, myStatus } = dto;
         await this.commentsRepository.findByIdOrFail(commentId);
 
-        const foundLike = await this.likeRepository.findByUserAndComment(userId, commentId);
+        const foundLike = await this.likeRepository.findByUserAndParent(userId, commentId);
 
         if (!foundLike) {
             await this.createLike(dto);

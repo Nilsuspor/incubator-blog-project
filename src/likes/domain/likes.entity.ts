@@ -9,7 +9,7 @@ export enum LikeStatus {
 export type Like = {
   parentId: string;
   userId: string;
-  login?: string;
+  login: string;
   myStatus: LikeStatus;
   addedAt: string;
 };
