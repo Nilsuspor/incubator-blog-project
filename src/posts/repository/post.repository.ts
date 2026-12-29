@@ -47,12 +47,12 @@ export class PostRepository {
         }
     }
 
-    async updateLikes(parentId:string, newLikeData:number, newDisliledata:number, newestLikes:NewestLike[]):Promise<boolean>{
+    async updateLikes(parentId:string, newLikeDelta:number, newDislilkeDelta:number, newestLikes:NewestLike[]):Promise<boolean>{
           const updateResult =  await PostModel.updateOne(
       { _id: parentId },
       { 
-        $inc: { 'extendedLikesInfo.likesCount': newLikeData, 
-            'extendedLikesInfo.dislikesCount': newDisliledata}, 
+        $inc: { 'extendedLikesInfo.likesCount': newLikeDelta, 
+            'extendedLikesInfo.dislikesCount': newDislilkeDelta}, 
         $set:{'extendedLikesInfo.newestLikes': newestLikes}})
             return updateResult.matchedCount>0
         }        

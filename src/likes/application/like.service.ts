@@ -4,16 +4,20 @@ import { LikeDto } from '../dto/like.dto';
 import { CommentsRepository } from '../../comments/repository/comments.repository';
 import { LikeStatus } from '../domain/likes.entity';
 import { ResultStatus } from '../../core/result/resultCode';
+import { PostRepository } from '../../posts/repository/post.repository';
+import { UserRepository } from '../../users/repository/user.repository';
 
 
 @injectable()
 export class LikesService {
     constructor(
         private readonly likeRepository: LikesInfoRepository,
-        private readonly commentsRepository: CommentsRepository
-    ) {}
+        private readonly commentsRepository: CommentsRepository,
+        private readonly postRepository: PostRepository,
+        private readonly userRepository: UserRepository
+    ) { }
 
-    async setLike(dto: LikeDto) {
+    async setLikeforComment(dto: LikeDto) {
         const { userId, parentId: commentId, myStatus } = dto;
         await this.commentsRepository.findByIdOrFail(commentId);
 
@@ -35,6 +39,8 @@ export class LikesService {
             data: null,
         };
     }
+
+
 
     private async createLike(dto: LikeDto) {
         if (dto.myStatus === LikeStatus.None) return;
@@ -72,4 +78,54 @@ export class LikesService {
 
         return { likesDelta, dislikesDelta };
     }
+
+
+    async setLikeForPost(dto: LikeDto) {
+    const { userId, parentId: postId, myStatus } = dto;
+    await this.postRepository.finfByIdOrThrow(postId);
+    const foundLike = await this.likeRepository.findByUserAndParent(userId, postId);
+
+    if (!foundLike) {
+        if (myStatus === LikeStatus.None) {
+            return { status: ResultStatus.Success, data: null };
+        }
+
+        const user = await this.userRepository.findById(userId);
+        if (!user) {
+            return { status: ResultStatus.NotFound, data: null };
+        }
+
+        await this.likeRepository.createLike({
+            ...dto,
+            login: user.login,
+        });
+
+        const { likesDelta, dislikesDelta } = this.calculateDeltas(
+            LikeStatus.None,
+            myStatus
+        );
+        const newestLikes = await this.likeRepository.findNewestLikes(postId);
+        await this.postRepository.updateLikes(
+            postId,
+            likesDelta,
+            dislikesDelta,
+            newestLikes
+        );
+    } else if (foundLike.myStatus !== myStatus) {
+        await this.likeRepository.updateStatus(foundLike._id.toString(), myStatus);
+        const { likesDelta, dislikesDelta } = this.calculateDeltas(
+            foundLike.myStatus,
+            myStatus
+        );
+        const newestLikes = await this.likeRepository.findNewestLikes(postId);
+        await this.postRepository.updateLikes(
+            postId,
+            likesDelta,
+            dislikesDelta,
+            newestLikes
+        );
+    }
+
+    return { status: ResultStatus.Success, data: null };
+}
 }

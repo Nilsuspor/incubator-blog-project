@@ -89,7 +89,7 @@ export class CommentsController {
                     myStatus:myStatus
         }
 
-        await this.likesService.setLike(likeDto)
+        await this.likesService.setLikeforComment(likeDto)
         res.sendStatus(HttpStatus.NoContent)
     }catch (e: unknown) {
                errorsHandler(e, res);

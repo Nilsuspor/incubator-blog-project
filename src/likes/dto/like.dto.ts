@@ -4,4 +4,5 @@ export type LikeDto = {
     parentId:string;
     userId:string
     myStatus:LikeStatus
+    login?:string
 }
