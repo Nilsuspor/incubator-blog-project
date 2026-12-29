@@ -13,6 +13,8 @@ import { CommentSortFields } from "../../comments/routs/input/comment-sort-field
 import { commentInputDtoValidation } from "../../comments/validation/comment,input-dto.validation-middlewares";
 import { postController } from "../../composition-root";
 import { optionalAccessTokenGuard } from "../../comments/middlewares/optionalAccessTokenGuard";
+import { PostRepository } from "../repository/post.repository";
+import { likeStatusValidation } from "../../comments/validation/like.status.validation";
 
 export const postsRouter = Router({})
 
@@ -25,6 +27,7 @@ export const postsRouter = Router({})
 
     postsRouter.get(
         POSTS_ROUTES.BY_ID,
+        optionalAccessTokenGuard,
         idValidation,
         inputValidationResultMiddleware,
         postController.getPostHandler);
@@ -62,4 +65,12 @@ export const postsRouter = Router({})
         inputValidationResultMiddleware,
         sanitizeQueryParams,
         use(postController.getCommentsByPostIdHandler)
+    )
+
+    postsRouter.put(POSTS_ROUTES.LIKE_FOR_POST,
+        accessTokenGuard,
+        idValidation,
+        likeStatusValidation,
+        inputValidationResultMiddleware,
+        postController.setLikeHandler
     )

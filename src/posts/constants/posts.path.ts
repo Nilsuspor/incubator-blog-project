@@ -5,5 +5,6 @@ export const POSTS_PATH = '/posts';
 export const POSTS_ROUTES = {
   ROOT: '',
   BY_ID: '/:id',
-  POST_COMMENTS: '/:id/comments'
+  POST_COMMENTS: '/:id/comments',
+  LIKE_FOR_POST:'/:id/like-status'
 } as const;

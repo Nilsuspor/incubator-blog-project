@@ -5,6 +5,8 @@ import { PostQueryInput } from "../routes/input/post-query.input";
 import { mapToPostViewModel } from "../utils/mappers/map-to-post-view-model.util";
 import { PostViewModel } from "../dto/post.view.model";
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
+import { LikeStatus } from '../../likes/domain/likes.entity';
+import { LikeModel } from '../../likes/domain/likes.entity';
 
 @injectable()
 export class PostQueryRepository {
@@ -38,13 +40,22 @@ export class PostQueryRepository {
 
    }
 
-   async findById(id: string): Promise<PostViewModel | null> {
-      const foundPost = await PostModel.findOne({ _id: id })
-      if (!foundPost) {
-         return null
-      }
-      return mapToPostViewModel(foundPost)
-   }
+   async findById(parentId: string, userId?: string): Promise<PostViewModel> {
+    const foundPost = await PostModel.findOne({ _id: parentId });
+    if (!foundPost) {
+        throw new NotFoundException('Post not found');
+    }
+
+    let myStatus = LikeStatus.None;
+    if (userId) {
+        const like = await LikeModel.findOne({ userId, parentId }).lean();
+        if (like) {
+            myStatus = like.myStatus;
+        }
+    }
+
+    return mapToPostViewModel(foundPost, myStatus);
+}
 
    async findByIdOrFail(id: string): Promise<PostViewModel> {
       const foundPost = await this.findById(id);
@@ -52,6 +63,7 @@ export class PostQueryRepository {
       if (!foundPost) {
          throw new NotFoundException('Post not found');
       }
+
 
       return foundPost;
    }
