@@ -13,13 +13,13 @@ import { CommentSortFields } from "../../comments/routs/input/comment-sort-field
 import { commentInputDtoValidation } from "../../comments/validation/comment,input-dto.validation-middlewares";
 import { postController } from "../../composition-root";
 import { optionalAccessTokenGuard } from "../../comments/middlewares/optionalAccessTokenGuard";
-import { PostRepository } from "../repository/post.repository";
 import { likeStatusValidation } from "../../comments/validation/like.status.validation";
 
 export const postsRouter = Router({})
 
     postsRouter.get(
         POSTS_ROUTES.ROOT, 
+        optionalAccessTokenGuard,
         paginationAndSortingValidation(PostSortFields),
         inputValidationResultMiddleware,
         sanitizeQueryParams,    

@@ -79,7 +79,13 @@ it('✅ should update post; PUT /posts/:id', async()=>{
     content:postUpdateData.content,
     blogId:newBlog.id,
     blogName: newBlog.name,
-    createdAt:createdPost.createdAt
+    createdAt:createdPost.createdAt,
+    extendedLikesInfo: {
+  likesCount: 0,
+  dislikesCount: 0,
+  myStatus: 'None',
+  newestLikes: [],
+},
   })
   
 

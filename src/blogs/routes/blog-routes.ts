@@ -11,6 +11,7 @@ import { PostSortFields } from "../../posts/routes/input/post-sort-fields";
 import { postForBlogInputValidation } from "../../posts/validation/post.input-dto.validation-middlewares";
 import { use } from "../../core/utils/express-utils";
 import { blogsController } from "../../composition-root";
+import { optionalAccessTokenGuard } from "../../comments/middlewares/optionalAccessTokenGuard";
 
 
 export const blogsRouter = Router({})
@@ -29,6 +30,7 @@ export const blogsRouter = Router({})
     
       blogsRouter.get(
       BLOGS_ROUTES.BLOG_POSTS,
+      optionalAccessTokenGuard,
       idValidation,
        paginationAndSortingValidation(PostSortFields),
         inputValidationResultMiddleware, 

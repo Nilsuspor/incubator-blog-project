@@ -1,5 +1,5 @@
 import { injectable } from "inversify";
-import { RequestWithQuery, RequestWithParams, RequestWithBody, RequestWithParamsAndBody, RequestWithParamsAndQuery } from "../../core/types/request_types";
+import { RequestWithQuery, RequestWithParams, RequestWithBody, RequestWithParamsAndBody, RequestWithParamsAndQuery, RequestWithParamsAndQueryAndUserId } from "../../core/types/request_types";
 import { Response } from "express";
 import { BlogQueryInput } from "./input/blog-query.input";
 import { BlogInputDto } from "../dto/blog.input.dto";
@@ -15,6 +15,7 @@ import { PostQueryInput } from "../../posts/routes/input/post-query.input";
 import { buildPostPagination } from "../../posts/routes/output/post-list-paginated.uotput";
 import { PostInputDto } from "../../posts/dto/post.input.dto";
 import { PostViewModel } from "../../posts/dto/post.view.model";
+import { IdType } from "../../core/types/id";
 
 @injectable()
 export class BlogsController {
@@ -95,25 +96,32 @@ export class BlogsController {
         }
     };
 
-    getPostsByBlogId = async(req: RequestWithParamsAndQuery<{id:string}, PostQueryInput>, res: Response)=>{
-        try{
-            const blogId = req.params.id;
-            await this.blogsQueryRepository.findByIdOrFail(blogId)
-            const queryInput = req.query;      
-            const { mappedPosts, totalCount } = await this.postQueryRepository.findMany(queryInput, blogId);      
-            
-          
-            const response = buildPostPagination(
-                mappedPosts,
-                totalCount,
-                queryInput.pageNumber,
-                queryInput.pageSize
-            )
-            res.status(HttpStatus.Ok).send(response)
-        }catch (e: unknown) {
-                errorsHandler(e, res);
-      }
-    };
+    getPostsByBlogId = async (
+    req: RequestWithParamsAndQueryAndUserId<{ id: string }, PostQueryInput, IdType>,
+    res: Response
+) => {
+    try {
+        const blogId = req.params.id;
+        await this.blogsQueryRepository.findByIdOrFail(blogId);
+        const queryInput = req.query;
+        const userId = req.user?.id;
+
+        const { mappedPosts, totalCount } = await this.postQueryRepository.findMany(
+            queryInput,
+            { blogId, userId }
+        );
+
+        const response = buildPostPagination(
+            mappedPosts,
+            totalCount,
+            queryInput.pageNumber,
+            queryInput.pageSize
+        );
+        res.status(HttpStatus.Ok).send(response);
+    } catch (e: unknown) {
+        errorsHandler(e, res);
+    }
+};
 
     createPostforBlogHandler = async(
         req: RequestWithParamsAndBody<{ id: string }, PostInputDto>,res: Response<PostViewModel>)=> {

@@ -1,7 +1,7 @@
 import { injectable } from "inversify";
 import { PostService } from "../application/post.servise";
 import { PostQueryRepository } from "../repository/post.query.repository";
-import { RequestWithQuery, RequestWithParams, RequestWithBody, RequestWithParamsAndBody, RequestWithParamsAndQuery, RequsetWithParamsAndBodyAndUserId, RequestWithParamsAndQueryAndUserId, RequestWithParamsAndUserId } from "../../core/types/request_types";
+import { RequestWithQuery, RequestWithParams, RequestWithBody, RequestWithParamsAndBody, RequestWithParamsAndQuery, RequsetWithParamsAndBodyAndUserId, RequestWithParamsAndQueryAndUserId, RequestWithParamsAndUserId, RequestWithQueryAndUserId } from "../../core/types/request_types";
 import { Response } from "express"
 import { PostViewModel } from "../dto/post.view.model";
 import { HttpStatus } from "../../core/types/http-statuses";
@@ -47,10 +47,14 @@ export class PostController {
         }
     }
 
-    getPostListHandler = async (req: RequestWithQuery<PostQueryInput>, res: Response) => {
+    getPostListHandler = async (req: RequestWithQueryAndUserId<PostQueryInput, IdType>, res: Response) => {
         try {
             const queryInput = req.query;
-            const { mappedPosts, totalCount } = await this.postQueryRepository.findMany(queryInput)
+            const userId = req.user?.id;
+            const { mappedPosts, totalCount } = await this.postQueryRepository.findMany(
+    queryInput,
+    { userId }
+);
 
             const response = buildPostPagination(
                 mappedPosts,

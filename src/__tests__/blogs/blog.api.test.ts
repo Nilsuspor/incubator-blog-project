@@ -162,7 +162,13 @@ describe('Nested endpoints: /blogs/:id/posts', () => {
         content: postData.content,
         blogId: createdBlog.id,
         blogName: createdBlog.name,
-        createdAt: expect.any(String)
+        createdAt: expect.any(String),
+        extendedLikesInfo: {
+  likesCount: 0,
+  dislikesCount: 0,
+  myStatus: 'None',
+  newestLikes: [],
+},
       });
     });
 
