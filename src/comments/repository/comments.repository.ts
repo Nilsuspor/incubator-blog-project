@@ -33,9 +33,9 @@ export class CommentsRepository  {
             return foundComment
         }
     
-    async updateLikes(commentId:string, newLikeData:number, newDisliledata:number):Promise<boolean>{
+    async updateLikes(parentId:string, newLikeData:number, newDisliledata:number):Promise<boolean>{
         await CommentModel.updateOne(
-  { _id: commentId },
+  { _id: parentId },
   { $inc: { 'likesInfo.likesCount': newLikeData, 'likesInfo.dislikesCount': newDisliledata } }
 );
         return true

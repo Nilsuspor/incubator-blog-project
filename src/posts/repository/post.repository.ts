@@ -1,6 +1,7 @@
 import { injectable } from 'inversify';
 import { PostModel, Post } from '../domain/post.entity';
 import { NotFoundException } from "../../core/exceptions/not-found.exception";
+import { NewestLike } from '../domain/post.entity';
 
 @injectable()
 export class PostRepository {
@@ -46,4 +47,13 @@ export class PostRepository {
         }
     }
 
+    async updateLikes(parentId:string, newLikeData:number, newDisliledata:number, newestLikes:NewestLike[]):Promise<boolean>{
+          const updateResult =  await PostModel.updateOne(
+      { _id: parentId },
+      { 
+        $inc: { 'extendedLikesInfo.likesCount': newLikeData, 
+            'extendedLikesInfo.dislikesCount': newDisliledata}, 
+        $set:{'extendedLikesInfo.newestLikes': newestLikes}})
+            return updateResult.matchedCount>0
+        }        
 }
